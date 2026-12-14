@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoteMatch EU – poster</title>
+<style>
+  @page { size: 841mm 1189mm; margin: 0; }
+  :root { --blue:#0E2A6B; --blue2:#1F5FA8; --yellow:#FFCC00; --ink:#1B1F2A; --muted:#5B6478; --bg:#F3F5FA; --card:#fff;
+          --for:#2E8B3A; --against:#D7262E; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1682px; height: 2378px; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg);
+         font-size: 19px; line-height: 1.36; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .poster { width: 1682px; height: 2378px; display: flex; flex-direction: column; overflow: hidden; }
+
+  header { background: var(--blue); color: #fff; padding: 22px 44px 20px; display: flex; align-items: center; gap: 34px;
+           border-bottom: 10px solid var(--yellow); flex: none; }
+  .stars { width: 140px; height: 140px; flex: none; position: relative; }
+  .stars span { position: absolute; color: var(--yellow); font-size: 24px; line-height: 1; transform: translate(-50%,-50%); }
+  .titles { flex: 1; }
+  h1 { font-size: 66px; line-height: 1.02; letter-spacing: -1.5px; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--yellow); }
+  .sub { font-size: 25px; margin-top: 8px; opacity: .93; }
+  .team { font-size: 19px; margin-top: 8px; opacity: .85; }
+  .logo { flex: none; width: 160px; height: 160px; border-radius: 6px; box-shadow: 0 0 0 4px rgba(255,255,255,.9); }
+
+  main { flex: 1; padding: 18px 36px 0; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .card { background: var(--card); border-radius: 14px; padding: 16px 20px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  h2 { font-size: 26px; color: var(--blue); font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; flex: none; }
+  h2 .tag { background: var(--blue); color: #fff; font-size: 15px; padding: 3px 9px; border-radius: 6px; font-weight: 700; }
+  .cap { font-size: 18px; margin-top: 8px; flex: none; }
+  .cap b { color: var(--blue); }
+  .fig { width: 100%; flex: 1; min-height: 0; object-fit: contain; }
+
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; flex: none; }
+  .stat { background: var(--card); border-radius: 14px; padding: 12px 16px 12px; border-top: 7px solid var(--blue2); }
+  .stat b { display: block; font-size: 44px; line-height: 1; font-weight: 800; color: var(--blue); letter-spacing: -1px; }
+  .stat span { display: block; font-size: 16px; color: var(--muted); margin-top: 6px; line-height: 1.25; }
+  .stat.hl { background: var(--blue); border-top-color: var(--yellow); }
+  .stat.hl b { color: var(--yellow); } .stat.hl span { color: #fff; }
+
+  .row { display: grid; gap: 16px; min-height: 0; }
+  .row > * { min-height: 0; }
+  .row1 { grid-template-columns: 590px 1fr; flex: 655; }
+  .row2 { grid-template-columns: 0.78fr 1.22fr; flex: 300; }
+  .row3 { grid-template-columns: 1fr 1fr; flex: 375; }
+  .row4 { grid-template-columns: 0.8fr 1.2fr; flex: 375; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .col > * { flex: none; }
+
+  .question { background: var(--yellow); border-radius: 14px; padding: 16px 20px; font-size: 24px; font-weight: 700; line-height: 1.27; }
+  .question small { display: block; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  ol.steps { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  ol.steps li { display: flex; gap: 12px; align-items: center; font-size: 18px; line-height: 1.25; }
+  ol.steps li > b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--blue2); color: #fff;
+               display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
+
+  /* F1 process */
+  .proc { flex: 1; display: flex; gap: 6px; align-items: stretch; min-height: 0; }
+  .pb { flex: 1; border: 3px solid var(--c); border-radius: 12px; padding: 0 10px 8px; font-size: 16px; line-height: 1.28; }
+  .pb h3 { background: var(--c); color: #fff; margin: 0 -10px 8px; padding: 5px 10px; font-size: 17px; border-radius: 8px 8px 0 0; }
+  .arr { align-self: center; font-size: 24px; color: var(--muted); }
+
+  /* F7 divisive votes */
+  .dv { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; min-height: 0; }
+  .dvh, .dvr { display: grid; grid-template-columns: 1fr 230px 228px; gap: 12px; align-items: center; }
+  .dvh { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .dvr { font-size: 17px; } .dvr small { color: var(--muted); font-size: 14px; }
+  .sb { display: flex; height: 24px; border-radius: 5px; overflow: hidden; }
+  .sb div { color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 25px; height: 25px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+            font-style: normal; font-weight: 800; font-size: 17px; color: #fff; background: var(--c); }
+  .dots em { width: 25px; font-size: 9.5px; font-style: normal; text-align: center; color: var(--muted); line-height: 1.1; }
+
+  /* F6 + F3 */
+  .vs { display: flex; gap: 12px; }
+  .vs > div { flex: 1; border-radius: 10px; padding: 8px 12px; background: var(--bg); }
+  .vs > div > b { font-size: 44px; font-weight: 800; color: var(--blue); display: block; line-height: 1.05; }
+  .vs > div.win > b { color: var(--for); }
+  .vs span { font-size: 16px; color: var(--muted); }
+  .bars { display: grid; grid-template-columns: 70px 1fr 44px 70px 1fr 44px; gap: 5px 10px; align-items: center; font-size: 16px; }
+  .bars .t { height: 20px; background: #EEF1F7; border-radius: 4px; overflow: hidden; }
+  .bars .t div { height: 100%; }
+  .bars .v { font-weight: 700; }
+
+  footer { flex: none; margin-top: 16px; display: grid; grid-template-columns: 1.4fr 1fr 1fr 180px; gap: 16px; padding: 0 36px 24px; }
+  .take { background: var(--blue); color: #fff; border-radius: 14px; padding: 16px 20px; font-size: 21px; line-height: 1.33; }
+  .take h2 { color: var(--yellow); }
+  footer .card { font-size: 15.5px; line-height: 1.3; }
+  footer .card h2 { font-size: 21px; margin-bottom: 4px; }
+  footer ul { padding-left: 18px; } footer li { margin: 2px 0; }
+  .qr { border: 3px dashed var(--muted); border-radius: 14px; display: flex; align-items: center; justify-content: center;
+        text-align: center; color: var(--muted); font-size: 17px; background: var(--card); }
+  .hm { flex: 1; display: grid; grid-template-columns: 70px repeat(8, 1fr); grid-auto-rows: 1fr; gap: 3px; min-height: 0; font-size: 15px; }
+  .hm div { display: flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 700; }
+  .hm .lab { justify-content: flex-end; padding-right: 6px; font-weight: 600; color: var(--ink); }
+  .hm .top { justify-content: center; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <div class="stars" id="stars"></div>
+  <div class="titles">
+    <h1>Who in the European Parliament<br>votes like <em>YOU?</em></h1>
+    <div class="sub"><b>VoteMatch EU</b> – matching citizens with MEPs on climate &amp; energy, using their real votes</div>
+    <div class="team">Ali · Keyhan · Bach &nbsp;|&nbsp; Master MIAGE 2IS – Data Science for Collective Decision Making &nbsp;|&nbsp; Juan Ignacio Zambrano</div>
+  </div>
+  <img class="logo" src="assets/ut_capitole_logo.png" alt="Université Toulouse Capitole">
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><b>25,962</b><span>roll-call votes on HowTheyVote.eu (2019–2026)</span></div>
+    <div class="stat"><b>18.4M</b><span>individual MEP votes recorded</span></div>
+    <div class="stat"><b>114</b><span>final votes on environment (3.70) &amp; energy (3.60), 79 laws, since July 2024</span></div>
+    <div class="stat"><b>705</b><span>MEPs present in more than half of these votes</span></div>
+    <div class="stat"><b>25</b><span>real votes turned into quiz questions</span></div>
+    <div class="stat hl"><b>78%</b><span>right group ranked 1st – vs 12.5% by chance</span></div>
+  </section>
+
+  <section class="row row1">
+    <div class="col">
+      <div class="card">
+        <h2>Motivation</h2>
+        <p>Voting Advice Applications compare citizens with party manifestos – what parties <i>say</i>.
+           But the European Parliament publishes how every MEP <b>actually votes</b>. We use these <b>real votes</b>.</p>
+      </div>
+      <div class="question"><small>Research question</small>
+        Can 25 real votes tell a citizen which MEPs, political groups and countries share their views on climate and energy?</div>
+      <div class="card">
+        <h2>Method</h2>
+        <ol class="steps">
+          <li><b>1</b><span>MEP × vote matrix, 705 × 114 (+1 / −1 / 0)</span></li>
+          <li><b>2</b><span>Group cohesion &amp; group-to-group agreement</span></li>
+          <li><b>3</b><span>2-D map of MEPs with PCA</span></li>
+          <li><b>4</b><span>k-means vs groups and countries (ARI)</span></li>
+          <li><b>5</b><span>25 most divisive votes → plain questions</span></li>
+          <li><b>6</b><span>Matching + test on 679 simulated citizens</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <h2>The climate map of the Parliament <span class="tag">F5 · PCA</span></h2>
+      <img class="fig" src="../figures/F5_pca.png" alt="PCA map of 705 MEPs coloured by group">
+      <p class="cap"><b>Two camps:</b> Left, Greens, S&amp;D and Renew vs ECR, PfE and ESN – <b>EPP sits in between</b>.
+        Each dot is one MEP. PC1 explains 38.9% of variance, PC2 17.8%; k-means works best with k = 2 (silhouette).</p>
+    </div>
+  </section>
+
+  <section class="row row2">
+    <div class="card">
+      <h2>The process behind the data <span class="tag">F1</span></h2>
+      <div class="proc">
+        <div class="pb" style="--c:#1F5FA8"><h3>Actors</h3>720 MEPs, 8 groups + non-attached, 27 countries</div>
+        <div class="arr">➜</div>
+        <div class="pb" style="--c:#2E8B3A"><h3>Mechanism</h3>Commission proposal → committee → <b>plenary roll-call</b></div>
+        <div class="arr">➜</div>
+        <div class="pb" style="--c:#D9A400"><h3>Data</h3>For / Against / Abstain / <b>did not vote</b></div>
+        <div class="arr">➜</div>
+        <div class="pb" style="--c:#D7262E"><h3>Outcome</h3>Adopted or rejected by majority of votes cast</div>
+      </div>
+      <p class="cap"><b>Did not vote ≠ abstention</b>: absence is treated as missing.</p>
+    </div>
+    <div class="card">
+      <h2>Why these 25 questions? <span class="tag">F7</span></h2>
+      <div class="dv" id="dv"></div>
+      <p class="cap">The most divisive votes pass with <b>EPP + the right</b> against Left, Greens and S&amp;D: <b>EPP decides</b>.</p>
+    </div>
+  </section>
+
+  <section class="row row3">
+    <div class="card">
+      <h2>Who votes with whom? <span class="tag">F4</span></h2>
+      <div class="hm" id="hm"></div>
+      <p class="cap">% of votes where two groups' majorities agree. Greens and PfE: only <b>22%</b>; PfE and ESN on <b>89%</b>.
+        EPP agrees with Renew 88%, S&amp;D 78%, ECR 68%: <b>the kingmaker</b>.</p>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>MEPs vote by group, not country <span class="tag">F6 · k-means</span></h2>
+        <div class="vs">
+          <div class="win"><b>0.67</b><span>ARI with <b>political groups</b> (NMI 0.77)</span></div>
+          <div><b>0.06</b><span>ARI with <b>countries</b> (NMI 0.20)</span></div>
+        </div>
+      </div>
+      <div class="card" style="flex:1">
+        <h2>Every group is highly united <span class="tag">F3 · Agreement Index</span></h2>
+        <div class="bars" id="bars"></div>
+        
+      </div>
+    </div>
+  </section>
+
+  <section class="row row4">
+    <div class="card">
+      <h2>How many questions are enough? <span class="tag">F8</span></h2>
+      <svg id="f8" class="fig" viewBox="0 0 590 306"></svg>
+      <p class="cap">25 answers: right group 1st for <b>78%</b> of simulated citizens (top-2: 93%), <b>58%</b> with 20% random
+        errors – vs <b>12.5%</b> by chance. Only 5 questions: 26%.</p>
+    </div>
+    <div class="card">
+      <h2>The app – try it! <span class="tag">F9 · demo</span></h2>
+      <img class="fig" src="../figures/F9_demo.png" alt="App result for a very green citizen">
+      <p class="cap">A <b>very green</b> citizen: 100% Greens/EFA, 96% S&amp;D and The Left, 9% PfE – plus closest MEPs,
+        countries and a star on the map.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="take">
+    <h2>Take-home message</h2>
+    On climate and energy, <b>MEPs vote by political group, not by country</b>, and the Parliament splits into
+    <b>two camps with EPP as the swing group</b>. Because groups are so cohesive, <b>25 real votes are enough</b>
+    to place a citizen in the right camp.
+  </div>
+  <div class="card">
+    <h2>Limits</h2>
+    <ul>
+      <li>Roll-call plenary votes only.</li>
+      <li>Plain-language questions may shift the legal meaning.</li>
+      <li>Tested on simulated citizens, not real users; centrists (Renew) are hardest.</li>
+      <li>Name close to the existing "Vote Match" network.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>References</h2>
+    <ul>
+      <li>HowTheyVote.eu, export 12 Dec 2026, ODbL.</li>
+      <li>European Parliament, Legislative Observatory (OEIL).</li>
+      <li>Hix, Noury &amp; Roland (2007), <i>Democratic Politics in the European Parliament</i>, CUP.</li>
+      <li>Pedregosa et al. (2011), scikit-learn, <i>JMLR</i> 12.</li>
+    </ul>
+  </div>
+  <div class="qr">QR code<br>→ demo / repo</div>
+</footer>
+
+</div>
+<script>
+  const G = [["Left","#8B1A1A"],["Greens","#3A9E3A"],["S&D","#E3242B"],["Renew","#F5B700"],
+             ["EPP","#1F5FA8"],["ECR","#4FA3D9"],["PfE","#4B2C83"],["ESN","#5C3A1E"]];
+  // F7: the 5 most divisive quiz votes (data/quiz.csv: counts and group majorities)
+  const V = [["Cut sustainability-reporting duties","Nov 25",382,249,13,"----++++"],
+             ["Simplify environmental assessments","Nov 26",367,268,25,"----++++"],
+             ["Postpone methane rules for energy","Oct 26",341,225,6,"----++++"],
+             ["Lighten the anti-deforestation law","Nov 25",402,250,8,"----++++"],
+             ["Delay the anti-deforestation law","Nov 24",371,240,30,"---+++++"]];
+  let h = `<div class="dvh"><span>Most divisive final votes</span><span>For · Against · Abst.</span><span>Group majority</span></div>`;
+  for (const [t,d,f,a,ab,p] of V) {
+    const n = f+a+ab;
+    h += `<div class="dvr"><span><b>${t}</b> <small>${d}</small></span>
+      <div class="sb"><div style="width:${f/n*100}%;background:var(--for)">${f}</div><div style="width:${a/n*100}%;background:var(--against)">${a}</div><div style="width:${ab/n*100}%;background:#BBB"></div></div>
+      <span class="dots">${[...p].map((c,i)=>`<i style="--c:${G[i][1]}">${c=="+"?"+":"−"}</i>`).join("")}</span></div>`;
+  }
+  h += `<div class="dvr"><span></span><span></span><span class="dots">${G.map(g=>`<em>${g[0]}</em>`).join("")}</span></div>`;
+  document.getElementById("dv").innerHTML = h;
+  // F4: group-to-group agreement (% of votes with the same majority position, data/vote_stats.csv)
+  const A = [[100,84,70,61,49,31,23,22],[84,100,80,73,61,35,22,21],[70,80,100,89,78,53,37,34],[61,73,89,100,88,61,45,42],
+             [49,61,78,88,100,68,52,51],[31,35,53,61,68,100,75,72],[23,22,37,45,52,75,100,89],[22,21,34,42,51,72,89,100]];
+  const col = v => `hsl(${Math.max(0,Math.min(120,(v-20)/80*120))},62%,${v==100?38:50}%)`;
+  document.getElementById("hm").innerHTML = `<div></div>` + G.map(g=>`<div class="top">${g[0]}</div>`).join("") +
+    A.map((r,i)=>`<div class="lab">${G[i][0]}</div>` + r.map(v=>`<div style="background:${col(v)};color:#fff">${v}</div>`).join("")).join("");
+  // F8: % of simulated citizens whose own group is ranked 1st (data/validation.csv)
+  const L = [5,10,15,20,25], S = [["0% errors","#0E2A6B",[26.4,40.4,66.0,72.0,78.2]],
+             ["20% errors","#1F9E89",[22.6,32.0,45.5,52.0,57.5]],["40% errors","#9BC53D",[15.6,20.0,23.4,24.3,26.7]]];
+  const X = l => 60 + (l-5)/20*400, Y = v => 260 - v/100*240;
+  let g = "";
+  for (const t of [0,25,50,75,100]) g += `<line x1="60" x2="460" y1="${Y(t)}" y2="${Y(t)}" stroke="#E3E7F0"/><text x="52" y="${Y(t)+6}" text-anchor="end" font-size="16" fill="#5B6478">${t}%</text>`;
+  for (const l of L) g += `<text x="${X(l)}" y="284" text-anchor="middle" font-size="16" fill="#5B6478">${l}</text>`;
+  g += `<text x="260" y="300" text-anchor="middle" font-size="15" fill="#5B6478">number of questions answered</text>`;
+  g += `<line x1="60" x2="460" y1="${Y(12.5)}" y2="${Y(12.5)}" stroke="#D7262E" stroke-dasharray="6 5" stroke-width="2"/><text x="464" y="${Y(12.5)+5}" font-size="15" fill="#D7262E">chance 12.5%</text>`;
+  for (const [n,c,v] of S) {
+    g += `<polyline fill="none" stroke="${c}" stroke-width="4" points="${v.map((y,i)=>X(L[i])+","+Y(y)).join(" ")}"/>`;
+    g += v.map((y,i)=>`<circle cx="${X(L[i])}" cy="${Y(y)}" r="5" fill="${c}"/>`).join("");
+    g += `<text x="${X(25)+10}" y="${Y(v[4])+6}" font-size="17" font-weight="700" fill="${c}">${v[4].toFixed(0)}% · ${n}</text>`;
+  }
+  document.getElementById("f8").innerHTML = g;
+  // F3: Agreement Index per group (src/03_analysis.py)
+  const ai = [.84,.95,.93,.88,.90,.83,.80,.90];
+  document.getElementById("bars").innerHTML = G.map(([g,c],i) =>
+    `<span>${g}</span><div class="t"><div style="width:${ai[i]*100}%;background:${c}"></div></div><span class="v">${ai[i].toFixed(2)}</span>`).join("");
+  // EU ring of 12 stars
+  const s = document.getElementById("stars");
+  for (let i = 0; i < 12; i++) { const a = i/12*2*Math.PI, e = document.createElement("span");
+    e.textContent = "★"; e.style.left = (70+54*Math.sin(a))+"px"; e.style.top = (70-54*Math.cos(a))+"px"; s.appendChild(e); }
+</script>
+</body>
+</html>

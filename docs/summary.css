@@ -1,0 +1,46 @@
+  @page { size: A4; margin: 14mm 15mm; }
+  :root { --blue:#0E2A6B; --blue2:#1F5FA8; --yellow:#FFCC00; --ink:#1B1F2A; --muted:#5B6478; --line:#DDE2EE; --bg:#F3F5FA;
+          --for:#2E8B3A; --against:#D7262E; --abst:#E0A800; --none:#C8CDD8; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.48; margin: 0;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 24pt; line-height: 1.08; margin: 0 0 6px; color: #fff; letter-spacing: -.4px; }
+  h1 em { font-style: normal; color: var(--yellow); }
+  h2 { font-size: 14.5pt; color: var(--blue); margin: 0 0 8px; display: flex; align-items: center; gap: 9px; break-after: avoid; }
+  h2 .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--yellow); color: var(--blue);
+          display: inline-flex; align-items: center; justify-content: center; font-size: 11.5pt; font-weight: 800; }
+  h3 { font-size: 11pt; color: var(--blue2); margin: 10px 0 3px; break-after: avoid; }
+  p { margin: 5px 0; } ul, ol { margin: 5px 0; padding-left: 20px; } li { margin: 2px 0; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; background: var(--bg); padding: 1px 4px; border-radius: 3px; }
+  section { margin-bottom: 16px; break-inside: avoid; }
+  .cover { background: var(--blue); color: #fff; border-radius: 12px; padding: 20px 24px; border-bottom: 6px solid var(--yellow); }
+  .cover .k { font-size: 8.5pt; letter-spacing: 3px; color: var(--yellow); font-weight: 700; }
+  .cover .meta { margin-top: 8px; opacity: .9; font-size: 10pt; }
+  .idea { font-size: 12pt; line-height: 1.42; margin: 12px 0; }
+  .box { background: var(--bg); border-radius: 9px; padding: 9px 13px; margin: 8px 0; break-inside: avoid; }
+  .box.y { background: #FFF6D1; border-left: 5px solid var(--yellow); }
+  .box.b { border-left: 5px solid var(--blue2); }
+  .box.g { background: #EAF6EC; border-left: 5px solid var(--for); }
+  .box b.t { display: block; color: var(--blue); margin-bottom: 2px; }
+  .simple { font-weight: 700; color: var(--blue); background: #FFF6D1; border-radius: 8px; padding: 7px 12px; margin: 7px 0; }
+  .simple i { font-style: normal; color: #B08600; }
+  table { border-collapse: collapse; margin: 6px 0; font-size: 9.6pt; break-inside: avoid; }
+  th { background: var(--blue); color: #fff; padding: 4px 8px; text-align: left; font-weight: 600; }
+  td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  table.full { width: 100%; }
+  .v { display: inline-flex; width: 34px; height: 22px; border-radius: 5px; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+  .vf { background: var(--for); } .va { background: var(--against); } .vb { background: var(--abst); } .vn { background: var(--none); color: #555; }
+  .flow { display: flex; align-items: stretch; gap: 6px; margin: 8px 0; break-inside: avoid; }
+  .flow .s { flex: 1; border: 2px solid var(--blue2); border-radius: 10px; padding: 7px 9px; font-size: 9.4pt; text-align: center; }
+  .flow .s b { display: block; color: var(--blue); font-size: 10pt; margin-bottom: 2px; }
+  .flow .ar { align-self: center; color: var(--muted); font-size: 15pt; }
+  .funnel div { margin: 3px auto; border-radius: 8px; color: #fff; padding: 6px 12px; text-align: center; font-size: 10pt; }
+  .fig { text-align: center; margin: 6px 0; break-inside: avoid; }
+  .fig img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+  .fig .c { font-size: 8.8pt; color: var(--muted); margin-top: 2px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .gl { display: grid; grid-template-columns: 125px 1fr; gap: 3px 12px; font-size: 9.8pt; }
+  .gl b { color: var(--blue); }
+  .small { font-size: 8.8pt; color: var(--muted); }
+  .big { font-size: 20pt; font-weight: 800; color: var(--blue); }
+  .ok { color: var(--for); font-weight: 700; } .todo { color: var(--against); font-weight: 700; }
