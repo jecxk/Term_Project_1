@@ -3,14 +3,24 @@
 Term project, *Data Science for Collective Decision Making* – Master MIAGE 2IS, Université Toulouse Capitole.
 Team: Ali · Keyhan · Bach — Supervisor: Juan Ignacio Zambrano.
 
-A citizen answers 25 real European Parliament votes on **climate, environment and energy** and is matched with
-MEPs, political groups and countries, based on how they **actually voted**.
+**Research questions.** On climate, environment and energy, do MEPs vote along their European party group or along
+national lines? And does this domain reshape the coalitions that win votes, compared with other policy domains?
+
+**Main findings** (758 final votes of the 10th term, 114 of them on climate & energy):
+- **Party beats country.** On climate & energy the group explains 67% of how an MEP votes, the country 14%; when the
+  two disagree, MEPs follow their group 81% of the time. Agriculture is the most "national" domain (29%).
+- **Climate is where the centre breaks.** 18% of climate & energy votes are won by EPP with the right and without S&D,
+  against 6% in other domains (Deforestation delay, CSRD Omnibus, methane rules, wolf protection…).
+- **EPP is the kingmaker**: on the winning side in 96% of climate & energy votes.
+
+On top of the analysis, **VoteMatch EU** is a demo app: a citizen answers 25 of these real votes and is matched with
+MEPs, groups and countries (right group first for 78% of simulated citizens; chance 12.5%).
+
+Full report (data model, visualisations, answers): [docs/DATA_ANALYSIS_REPORT.pdf](docs/DATA_ANALYSIS_REPORT.pdf)
+
+![Data model](figures/F0_data_model.png)
 
 ![App screenshot](docs/img/app_results.png)
-
-**Main findings:** the Parliament splits into two camps (Left, Greens, S&D, Renew vs ECR, PfE, ESN) with EPP as the
-kingmaker; MEPs vote by group, not by country (ARI 0.67 vs 0.06); with 25 questions the right group comes first for
-78% of simulated citizens (chance 12.5%).
 
 📄 Full overview: [docs/PROJECT_SUMMARY.pdf](docs/PROJECT_SUMMARY.pdf) · 🖼️ Poster: [poster/poster_A0.pdf](poster/poster_A0.pdf)
 
@@ -26,7 +36,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
    <https://github.com/HowTheyVote/data/releases> and unzip it into `data/raw/` (825 MB, not committed).
 2. Run:
 ```bash
-for s in 01_prepare 02_process_diagram 03_analysis 04_quiz 05_validate 06_demo_figure; do
+for s in 01_prepare 02_process_diagram 03_analysis 04_quiz 05_validate 06_demo_figure 07_domains 08_data_model; do
   .venv/bin/python src/$s.py
 done
 ```
@@ -43,11 +53,13 @@ src/
   04_quiz.py            25 quiz questions (F7, data/quiz.csv)
   05_validate.py        validation with simulated citizens (F8)
   06_demo_figure.py     F9 app result picture
+  07_domains.py         RQ1/RQ2: party vs country and winning coalitions by domain (F10–F13)
+  08_data_model.py      F0 data model (entity-relationship schema)
   match.py              matching engine (app + validation)
 data/                   processed data (raw/ is ignored)
-figures/                F1–F9
+figures/                F0–F13
 poster/                 A0 poster: poster.html (source), poster_A0.pdf, poster.png
-docs/                   PROJECT_SUMMARY.pdf (simple explanation), PIPELINE_EN.md (detailed method),
+docs/                   DATA_ANALYSIS_REPORT.pdf (main report: data model, analysis, RQ answers), DATA_AND_FINDINGS.md, PROJECT_SUMMARY.pdf (simple explanation), PIPELINE_EN.md (detailed method),
                         FINAL_CHECK.md (demo prep), PROMPTS.md, poster_text.md, research plan
 ```
 
