@@ -1,47 +1,45 @@
-# VoteMatch EU – Who in the European Parliament votes like you?
+# Party or country? How the European Parliament votes on climate and energy
 
 Term project, *Data Science for Collective Decision Making* – Master MIAGE 2IS, Université Toulouse Capitole.
 Team: Ali · Keyhan · Bach — Supervisor: Juan Ignacio Zambrano.
 
-**Research questions.** On climate, environment and energy, do MEPs vote along their European party group or along
-national lines? And does this domain reshape the coalitions that win votes, compared with other policy domains?
+**Research question.** On climate and energy, do Members of the European Parliament (MEPs) vote along European
+political group lines or along national lines? (1) Group or country? (2) How united is each group? (3) Is climate more
+divisive than other policy domains?
 
-**Main findings** (758 final votes of the 10th term, 114 of them on climate & energy):
-- **Party beats country.** On climate & energy the group explains 67% of how an MEP votes, the country 14%; when the
-  two disagree, MEPs follow their group 81% of the time. Agriculture is the most "national" domain (29%).
-- **Climate is where the centre breaks.** 18% of climate & energy votes are won by EPP with the right and without S&D,
-  against 6% in other domains (Deforestation delay, CSRD Omnibus, methane rules, wolf protection…).
-- **EPP is the kingmaker**: on the winning side in 96% of climate & energy votes.
+**Data.** HowTheyVote.eu export of 12 Dec 2026: 25,962 roll-call votes → 2,578 final votes → 766 in the current
+Parliament (since 16 July 2024) → **114 on environment & energy** (OEIL topics 3.70 and 3.60).
 
-On top of the analysis, **VoteMatch EU** is a demo app: a citizen answers 25 of these real votes and is matched with
-MEPs, groups and countries (right group first for 78% of simulated citizens; chance 12.5%).
+**Answers** (`EP-climate-votes 2/notebooks/climate_analysis.ipynb`):
+- **Group, not country.** An MEP takes the same position as group colleagues from other countries on 87% of votes, as
+  compatriots from other groups on 60%, and as MEPs who share neither on 59%. 674 of 675 MEPs are closer to their group.
+- **Groups vote almost as one:** 87% (PfE) to 97% (Greens/EFA); non-attached MEPs 62%.
+- **Climate is only slightly more divided:** the winning side gets 78% of the votes, vs 82% on other topics.
 
-Full report (data model, visualisations, answers): [docs/DATA_ANALYSIS_REPORT.pdf](docs/DATA_ANALYSIS_REPORT.pdf)
+📊 **Interactive dashboard:** <https://jecxk.github.io/Term_Project_1/> · 🖼️ **Poster:**
+`EP-climate-votes 2/poster/poster_final_A2.pdf` (A0: `poster_final_A0.pdf`)
+
+The `src/` pipeline and `docs/` reports below are the team's first exploration (VoteMatch EU, 10th-term domains).
+
+First-exploration report (data model, 10th-term domains): [docs/DATA_ANALYSIS_REPORT.pdf](docs/DATA_ANALYSIS_REPORT.pdf)
 
 ![Data model](figures/F0_data_model.png)
 
-![App screenshot](docs/img/app_results.png)
+📄 Full overview: [docs/PROJECT_SUMMARY.pdf](docs/PROJECT_SUMMARY.pdf) · first poster: [poster/poster_A0.pdf](poster/poster_A0.pdf)
 
-📄 Full overview: [docs/PROJECT_SUMMARY.pdf](docs/PROJECT_SUMMARY.pdf) · 🖼️ Poster: [poster/poster_A0.pdf](poster/poster_A0.pdf)
+## Interactive dashboard (demo)
+**Live:** <https://jecxk.github.io/Term_Project_1/> (QR code on the poster: `EP-climate-votes 2/poster/qr_dashboard.svg`).
 
-## Quick start (demo only)
-The processed data the app needs is in `data/`, so the demo runs without the raw export:
+A static web page built from the group's notebook (`EP-climate-votes 2/notebooks/climate_analysis.ipynb`): selection of
+the 114 climate votes, group vs country (with every MEP as a dot), group unity, the climate map (PCA), division by policy
+domain, and a vote explorer showing how each group and each country voted. It runs without a server: open
+`docs/index.html` in a browser (works offline), or serve it with GitHub Pages.
+
+Rebuild it after a change (needs the raw export in `EP-climate-votes 2/data/raw/`, about 1 minute):
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/streamlit run app.py          # http://localhost:8501
+.venv/bin/python "EP-climate-votes 2/dashboard/build_dashboard.py"   # → EP-climate-votes 2/dashboard/ and docs/
 ```
-The app has 3 tabs: **Take the quiz** (quick 10 or full 25 questions, party-vs-country result),
-**What we found** (the 4 findings of the poster) and **Scan & share** (a large QR code).
-
-### Online demo and QR code for the poster session
-1. Deploy on [Streamlit Community Cloud](https://share.streamlit.io): *Create app* → repository `jecxk/Term_Project_1`,
-   branch `main`, file `app.py`, custom URL `votematch-eu` → <https://votematch-eu.streamlit.app>.
-2. In the app settings → *Secrets*, add `DEMO_URL = "https://votematch-eu.streamlit.app"` (the in-app QR code uses it).
-3. Printable QR code for the poster: `poster/qr_demo.svg` / `poster/qr_demo.png`. If you choose another URL:
-   `.venv/bin/python src/qr.py https://<your-url>.streamlit.app`.
-
-Without internet, run the app on a laptop: the QR code then points to the laptop's Wi-Fi address
-(phones must be on the same Wi-Fi network).
+**Publish:** GitHub → *Settings → Pages* → *Deploy from a branch* → `main`, folder `/docs`.
 
 ## Reproduce the whole pipeline (≈ 10 s)
 1. Download `export.zip` (HowTheyVote.eu export of 12 Dec 2026, ODbL) from
@@ -57,7 +55,6 @@ Scope: final votes since 16 July 2024 on OEIL subjects 3.70 (environment) and 3.
 
 ## Repository structure
 ```
-app.py                  Streamlit demo (dark theme: .streamlit/config.toml)
 src/
   01_prepare.py         scope + MEP x vote matrix (DuckDB)
   02_process_diagram.py F1 process diagram
@@ -68,11 +65,11 @@ src/
   07_domains.py         RQ1/RQ2: party vs country and winning coalitions by domain (F10–F13)
   08_data_model.py      F0 data model (entity-relationship schema)
   match.py              matching engine (app + validation)
-  findings.py           key numbers of the final notebook shown in the app's "What we found" tab
-  qr.py                 QR code (in-app card + poster/qr_demo.png/.svg)
 data/                   processed data (raw/ is ignored)
 figures/                F0–F13
-poster/                 A0 poster: poster.html (source), poster_A0.pdf, poster.png; qr_demo.svg/.png (demo QR)
+poster/                 first A0 poster (VoteMatch EU): poster.html (source), poster_A0.pdf, poster.png
+EP-climate-votes 2/      final group folder: notebook, figures, dashboard/ (build_dashboard.py), poster/ (final A2/A0 + QR)
+docs/index.html         the dashboard, served by GitHub Pages
 docs/                   DATA_ANALYSIS_REPORT.pdf (main report: data model, analysis, RQ answers), DATA_AND_FINDINGS.md, PROJECT_SUMMARY.pdf (simple explanation), PIPELINE_EN.md (detailed method),
                         FINAL_CHECK.md (demo prep), PROMPTS.md, poster_text.md, research plan
 ```

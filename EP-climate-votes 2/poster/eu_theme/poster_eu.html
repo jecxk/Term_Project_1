@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Party or country? How the European Parliament votes on climate – A3 poster</title>
+<title>Party or country? How the European Parliament votes on climate and energy – A3 poster</title>
 <style>
   @font-face { font-family: "Montserrat"; src: url(assets/fonts/Montserrat.ttf) format("truetype"); font-weight: 100 900; }
   @font-face { font-family: "Inter"; src: url(assets/fonts/Inter.ttf) format("truetype"); font-weight: 100 900; }
@@ -74,7 +74,18 @@
   td { padding: 1mm 1.5mm; border-bottom: 1px solid var(--line); }
   td .ico { color: var(--gold2); margin-right: 1mm; }
 
-  .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; margin-top: 3mm; }
+  .bottom { display: grid; grid-template-columns: 1.85fr 1fr; gap: 7mm; margin-top: 4mm; }
+  .qr { position: relative; display: flex; gap: 4mm; align-items: center; background: var(--card); border-radius: 3.5mm; padding: 3.5mm 4.5mm;
+        border-left: 1.6mm solid var(--gold); }
+  .qr img { width: 27mm; height: 27mm; flex: none; background: #fff; padding: 1.2mm; border-radius: 1.5mm; }
+  .qr .lbl { font-size: 8.2pt; font-weight: 800; color: var(--eu); letter-spacing: .8px; font-family: "Montserrat"; margin-bottom: 1mm; }
+  .qr p { font-size: 9.2pt; line-height: 1.32; margin: 0 0 1.2mm; }
+  .qr .url { font-size: 8.2pt; color: var(--muted); margin: 0; }
+  .concl p.take { margin-top: 1.5mm; font-weight: 700; color: var(--gold); }
+  .unity .big small { font-size: 13pt; color: var(--muted); font-weight: 700; }
+  .unity { min-height: 26.95mm; }   /* same height as on the Canva poster */
+  .sec .n { min-width: 11.2mm; text-align: center; }
+  .row .sec h3 { font-size: 14.6pt; }
   .div4 { position: relative; overflow: hidden; background: var(--card); border-radius: 3.5mm; padding: 3.5mm 5mm; display: flex; gap: 5mm;
           align-items: center; border-left: 1.6mm solid var(--gold); }
   .div4 .lbl { font-size: 8.6pt; font-weight: 800; color: var(--eu); letter-spacing: 1px; font-family: "Montserrat"; }
@@ -103,9 +114,19 @@
   .foot .skyline { display: flex; gap: 3.2mm; align-items: flex-end; color: var(--gold); font-size: 13pt; }
   .foot .skyline .ico:nth-child(2n) { color: #fff; font-size: .85em; }
   .foot .cred { font-size: 6pt; line-height: 1.4; opacity: .92; }
+  /* overlay mode: only the new text, drawn on top of the Canva poster (backgrounds and decorations come from Canva) */
+  body.overlay { background: transparent; }
+  body.overlay .head, body.overlay .goldbar, body.overlay .foot, body.overlay .wm, body.overlay img.chart { visibility: hidden; }
+  body.overlay .card, body.overlay .unity { background: transparent; border-color: transparent; }
+  /* headtext mode: only the title and authors (drawn on the Canva header) */
+  body.headtext { background: transparent; }
+  body.headtext .main, body.headtext .foot, body.headtext .goldbar, body.headtext .head .net, body.headtext .head .photo,
+  body.headtext .head .ring, body.headtext .logo { visibility: hidden; }
+  body.headtext .head { background: none; }
 </style>
 </head>
 <body>
+<script>if (location.hash.length > 1) document.body.classList.add(location.hash.slice(1));</script>
 
 <!-- icon set, drawn for this poster -->
 <svg width="0" height="0" style="position:absolute">
@@ -135,11 +156,9 @@
   <div class="photo"></div>
   <svg class="ring" viewBox="0 0 24 24" fill="#FFCC00"><use href="#i-eu"/></svg>
   <div class="txt">
-    <h1>Party or country?<br>How the European Parliament<br>votes on <em>climate</em></h1>
+    <h1>Party or country?<br>How the European Parliament<br>votes on <em>climate and energy</em></h1>
     <div class="authors">
-      <span class="who"><img src="assets/photo_ali.png" alt="">Ali</span>
-      <span class="who"><img src="assets/photo_keyhan.png" alt="">Keyhan</span>
-      <span class="who"><img src="assets/photo_bach.png" alt="">Bach</span>
+      <span class="who">Ali · Keyhan · Bach</span>
       <span class="uni">— Université Toulouse Capitole</span>
     </div>
   </div>
@@ -152,12 +171,11 @@
     <div class="card">
       <svg class="wm" style="right:-3mm;bottom:-4mm;width:26mm;height:44mm"><use href="#i-eiffel"/></svg>
       <h2><svg class="ico"><use href="#i-ballot"/></svg>The question</h2>
-      <p class="q">On climate and energy, do MEPs vote along European political group lines or along national lines, and how
-        does this domain reshape coalitions and majorities?</p>
+      <p class="q">On climate and energy, do Members of the European Parliament (MEPs) vote along European political group
+        lines or along national lines?</p>
       <ol>
         <li>Do MEPs vote more like their group or their country?</li>
         <li>How united is each political group?</li>
-        <li>Which groups vote together, and which coalitions win?</li>
         <li>Is climate more divisive than other policy domains?</li>
       </ol>
     </div>
@@ -165,10 +183,7 @@
       <svg class="wm" style="right:-2mm;bottom:-3mm;width:40mm;height:32mm"><use href="#i-arc"/></svg>
       <h2><svg class="ico"><use href="#i-hemi"/></svg>Data &amp; method</h2>
       <p>Every roll-call vote of the European Parliament, 2019–2026 (HowTheyVote.eu): one row per MEP per vote, with group and country.</p>
-      <div class="tiles">
-        <div><b>25,962</b>roll-call votes</div><div><b>2,578</b>final votes on a text</div>
-        <div><b>766</b>since July 2024</div><div class="hl"><b>114</b>climate &amp; energy</div>
-      </div>
+      <img class="chart" src="charts/c0_scope.svg" style="margin:1.7mm 0 1.7mm" alt="From 25,962 roll-call votes to 114 climate and energy votes">
       <p class="small">Climate = official EP topic codes 3.70 (environment) and 3.60 (energy). Votes coded FOR +1,
         ABSTENTION 0, AGAINST −1, absence left out; 705 MEPs present on most votes.</p>
     </div>
@@ -177,19 +192,19 @@
     and Democrats (S&amp;D) · Renew Europe · European People's Party (EPP) · European Conservatives and Reformists (ECR) ·
     Patriots for Europe (PfE) · Europe of Sovereign Nations (ESN)</p>
 
-  <div class="sec"><span class="n">1–2</span><h3>MEPs vote with their group, not their country</h3>
+  <div class="sec"><span class="n">1</span><h3>MEPs vote with their group, not their country</h3>
     <span class="icons"><svg class="ico"><use href="#i-people"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-flag"/></svg></span></div>
   <div class="row">
     <div>
       <p class="lead">How often an MEP takes the same position as other MEPs on the same vote:</p>
       <img class="chart" src="charts/c1_group_or_country.svg">
       <p style="margin-top:2mm">Compatriots from other groups agree <b>barely more than complete strangers</b>.
-        674 of 675 MEPs are closer to their group than to their country.</p>
+        Counting each law only once (76 votes) gives the same picture: 86% vs 62%.</p>
       <div class="unity">
         <svg class="wm" style="right:1mm;top:1mm;width:22mm;height:22mm;fill:var(--gold2);opacity:.16"><use href="#i-eu"/></svg>
-        <span class="big">87–97%</span>
-        <span>of a group's members take the same position on a vote, on average: from PfE (87%) to Greens/EFA (97%).
-          Non-attached MEPs, with no group: <b>62%</b>.</span></div>
+        <span class="big">674<small>/675</small></span>
+        <span>MEPs agree more often with <b>group colleagues from other countries</b> than with <b>compatriots from
+          other groups</b>. The one exception: a Finnish EPP member.</span></div>
     </div>
     <div>
       <img class="chart" src="charts/c2_pca.svg" style="height:74mm;width:auto;margin:0 auto">
@@ -198,40 +213,44 @@
     </div>
   </div>
 
-  <div class="sec"><span class="n">3</span><h3>On climate, the EPP switches partners</h3>
-    <span class="icons"><svg class="ico"><use href="#i-hemi"/></svg><svg class="ico"><use href="#i-scale"/></svg><svg class="ico"><use href="#i-ballot"/></svg></span></div>
   <div class="row">
     <div>
-      <img class="chart" src="charts/c3_heatmap.svg" style="height:80mm;width:auto;margin:0 auto">
-      <p class="small" style="margin-top:1.5mm">% of climate votes where two groups take the same position. The <b>EPP</b>
-        (gold frame) <b>sits between</b> the left-centre and the right: it sides with ESN on 51% of climate votes vs 22% on other topics.</p>
+      <div class="sec"><span class="n">2</span><h3>Every group votes almost as one</h3>
+        <span class="icons"><svg class="ico"><use href="#i-people"/></svg><svg class="ico"><use href="#i-star"/></svg></span></div>
+      <p class="lead">Share of a group's members who take the group's most common position on a vote (average of 114 votes):</p>
+      <img class="chart" src="charts/c5_unity.svg">
+      <p class="small" style="margin-top:1.5mm">100% = everyone votes the same way. Each group behaves almost like a
+        <b>single voter</b>; MEPs with no group reach only 62%. Even so, a group can split on one vote: on rejecting the
+        Soil Monitoring Law (Oct 2025), the EPP voted 73 for, 72 against.</p>
     </div>
     <div>
-      <p class="lead">Which coalition was on the winning side:</p>
-      <img class="chart" src="charts/c4_coalitions.svg">
-      <table>
-        <tr><th>EPP + right won without S&amp;D, e.g.</th><th>When</th></tr>
-        <tr><td><svg class="ico"><use href="#i-leaf"/></svg>Deforestation law: delay, lighter rules</td><td>Nov 2024 – Dec 2025</td></tr>
-        <tr><td><svg class="ico"><use href="#i-chart"/></svg>Company sustainability reporting (Omnibus)</td><td>Apr – Dec 2025</td></tr>
-        <tr><td><svg class="ico"><use href="#i-bolt"/></svg>Methane rules for energy: postponed</td><td>Oct – Nov 2026</td></tr>
-        <tr><td><svg class="ico"><use href="#i-leaf"/></svg>Wolf protection downgraded</td><td>May 2025</td></tr>
-      </table>
+      <div class="sec"><span class="n">3</span><h3>Climate is only slightly more divided</h3>
+        <span class="icons"><svg class="ico"><use href="#i-scale"/></svg><svg class="ico"><use href="#i-ballot"/></svg></span></div>
+      <p class="lead">Average size of the winning side, by policy domain (lower = more divided):</p>
+      <img class="chart" src="charts/c6_division.svg">
+      <p class="small" style="margin-top:1.5mm">Winning side = votes of the winning camp ÷ votes for and against.
+        On climate it gets <b>78%</b> of the votes vs <b>82%</b> on other topics; only agriculture is more divided.
+        Counting each law once, the gap shrinks to 2 points.</p>
     </div>
   </div>
 
   <div class="bottom">
-    <div class="div4">
-      <svg class="wm" style="right:-2mm;bottom:-5mm;width:24mm;height:40mm"><use href="#i-eiffel"/></svg>
-      <div><div class="lbl">4 · DIVISION</div><div class="big">78% <small>vs 82%</small></div></div>
-      <div>Average size of the winning side on climate vs other topics. Climate is <b>slightly more divided</b>
-        (only agriculture more), but the gap is modest.</div>
-    </div>
     <div class="concl">
       <div class="photo"></div>
       <div class="t">
         <h2><svg class="ico"><use href="#i-star"/></svg>Conclusion</h2>
-        <p>On climate, the Parliament votes by <b>party, not by country</b>. The usual EPP + S&amp;D majority still wins most
-          votes, but the <b>EPP is the pivot</b>: on about one climate vote in six it wins with the right instead.</p>
+        <p>On climate and energy, the European Parliament votes <b>by party, not by country</b>. MEPs side with group
+          colleagues from other countries on 87% of votes, but with compatriots from other groups on only 60%, barely
+          more than with strangers (59%). Every group votes almost as one, and climate is only slightly more divisive than other topics.</p>
+        <p class="take">To predict how an MEP votes on climate, look at their political group, not their passport.</p>
+      </div>
+    </div>
+    <div class="qr">
+      <img src="charts/qr_dashboard.svg" alt="QR code to the dashboard">
+      <div>
+        <div class="lbl">INTERACTIVE DASHBOARD</div>
+        <p><b>Scan to explore</b> every MEP and every climate vote: how each group and each country voted.</p>
+        <p class="url">jecxk.github.io/Term_Project_1</p>
       </div>
     </div>
   </div>

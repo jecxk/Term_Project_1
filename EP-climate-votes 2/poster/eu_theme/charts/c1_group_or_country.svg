@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-16T11:36:08.538357</dc:date>
+    <dc:date>2026-12-16T19:28:57.007219</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -45,7 +45,7 @@ L 305.605732 6.00378
 L 305.605732 28.651107 
 L 72.432031 28.651107 
 z
-" clip-path="url(#p27ddaf9c3f)" style="fill: #003399"/>
+" clip-path="url(#p96564fe85c)" style="fill: #003399"/>
    </g>
    <g id="patch_4">
     <path d="M 72.432031 40.317911 
@@ -53,7 +53,7 @@ L 233.24148 40.317911
 L 233.24148 62.965238 
 L 72.432031 62.965238 
 z
-" clip-path="url(#p27ddaf9c3f)" style="fill: #c5cbd6"/>
+" clip-path="url(#p96564fe85c)" style="fill: #c5cbd6"/>
    </g>
    <g id="patch_5">
     <path d="M 72.432031 74.632043 
@@ -61,7 +61,7 @@ L 230.561323 74.632043
 L 230.561323 97.27937 
 L 72.432031 97.27937 
 z
-" clip-path="url(#p27ddaf9c3f)" style="fill: #c5cbd6"/>
+" clip-path="url(#p96564fe85c)" style="fill: #c5cbd6"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2">
@@ -104,7 +104,7 @@ L 72.432031 1.44
   </g>
  </g>
  <defs>
-  <clipPath id="p27ddaf9c3f">
+  <clipPath id="p96564fe85c">
    <rect x="72.432031" y="1.44" width="268.015748" height="100.40315"/>
   </clipPath>
  </defs>

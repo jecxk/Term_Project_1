@@ -101,4 +101,62 @@ ax.invert_yaxis(); ax.set_xlim(0, 78); ax.set_xticks([])
 ax.spines[["bottom"]].set_visible(False); ax.tick_params(axis="y", length=0)
 ax.legend(loc="lower right", frameon=False, fontsize=9.5)
 save(fig, "c4_coalitions")
+# 0 – data & method: how the 114 climate votes are selected (funnel, log-scaled bars)
+# text drawn as paths (fonts embedded) so the SVG/PNG look the same in the HTML poster and in Canva
+import math  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
+font_manager.fontManager.addfont(str(Path(__file__).parent / "assets" / "fonts" / "Montserrat.ttf"))
+font_manager.fontManager.addfont(str(Path(__file__).parent / "assets" / "fonts" / "Inter.ttf"))
+steps = [(25962, "roll-call votes, 2019–2026"), (2578, "final votes on a text"),
+         (766, "since July 2024"), (114, "on climate & energy")]
+with plt.rc_context({"svg.fonttype": "path", "font.family": ["Helvetica Neue"]}):
+    fig, ax = plt.subplots(figsize=(122 * MM, 19 * MM))
+    base = 40  # log scale starts at 40 votes so the smallest bar stays visible
+    for i, (v, lab) in enumerate(steps):
+        w = math.log10(v / base)
+        last = i == len(steps) - 1
+        ax.barh(i, w, height=.62, color=GOLD if last else [NAVY, EU, "#3F66C4"][i])
+        num = ax.text(w + .06, i, f"{v:,}", va="center", ha="left", fontsize=10.5, fontweight=700,
+                      color=NAVY if last else INK, family="Avenir Next")
+        ax.annotate(lab, xy=(1, .5), xycoords=num, xytext=(5, 0), textcoords="offset points", va="center",
+                    fontsize=8, color=NAVY if last else MUTED, fontweight="bold" if last else "normal")
+    ax.set_xlim(0, 4.1); ax.set_ylim(3.45, -.45); ax.axis("off")
+    for ext in ("svg", "png"):
+        fig.savefig(OUT / f"c0_scope.{ext}", transparent=True, bbox_inches="tight", pad_inches=0.02, dpi=600)
+    plt.close(fig)
+# 5 – group unity (notebook 4.2, all 114 votes)
+unity = [("Greens/EFA", 96.79), ("S&D", 95.32), ("EPP", 93.27), ("ESN", 93.16), ("Renew", 91.77), ("The Left", 89.63),
+         ("ECR", 88.72), ("PfE", 86.53), ("Non-attached", 62.11)]
+fig, ax = plt.subplots(figsize=(122 * MM, 62 * MM))
+lab, val = [u[0] for u in unity], [u[1] for u in unity]
+ax.barh(lab, val, height=.68, color=[EU] * 8 + [GREY])
+for i, v in enumerate(val):
+    ax.text(v + 1.2, i, f"{round(v)}%", va="center", fontsize=11.5, fontweight="bold", color=EU if i < 8 else MUTED)
+ax.invert_yaxis(); ax.set_xlim(0, 108); ax.set_xticks([])
+ax.spines[["bottom"]].set_visible(False); ax.tick_params(axis="y", length=0, labelsize=10)
+ax.get_yticklabels()[-1].set_color(MUTED)
+save(fig, "c5_unity")
+
+# 6 – division by policy domain (notebook 4.4): average size of the winning side, lower = more divided
+div = [("Agriculture", 76.78), ("Environment & energy", 78.49), ("EU institutions", 79.36), ("Industry", 81.74),
+       ("EU budget", 82.02), ("All other topics", 82.19), ("Employment", 83.28), ("Information & communication", 83.38),
+       ("Trade", 84.95), ("Relations with other countries", 85.10), ("Foreign & security policy", 87.76)]
+fig, ax = plt.subplots(figsize=(122 * MM, 66 * MM))
+lab, val = [d[0] for d in div], [d[1] for d in div]
+col = [EU if l.startswith("Environment") else MUTED if l.startswith("All other") else GREY for l in lab]
+ax.barh(lab, val, height=.68, color=col)
+for i, v in enumerate(val):
+    hl = lab[i].startswith(("Environment", "All other"))
+    ax.text(v + 1.2, i, f"{round(v)}%", va="center", fontsize=11 if hl else 10, fontweight="bold" if hl else "normal",
+            color=EU if lab[i].startswith("Environment") else INK)
+ax.axvline(50, color=MUTED, lw=.8, ls=(0, (2, 2)))
+ax.text(50, -0.95, "50% = split in half", ha="center", va="bottom", fontsize=8.5, color=MUTED)
+ax.invert_yaxis(); ax.set_xlim(0, 100); ax.set_xticks([])
+ax.spines[["bottom"]].set_visible(False); ax.tick_params(axis="y", length=0, labelsize=10)
+for t in ax.get_yticklabels():
+    if t.get_text().startswith(("Environment", "All other")):
+        t.set_fontweight("bold")
+    if t.get_text().startswith("Environment"):
+        t.set_color(EU)
+save(fig, "c6_division")
 print("charts →", OUT)
