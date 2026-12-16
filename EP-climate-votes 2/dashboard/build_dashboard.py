@@ -59,8 +59,9 @@ cmv["value"] = cmv["position"].map({"FOR": 1, "ABSTENTION": 0, "AGAINST": -1}).a
 
 
 # ---------------------------------------------------------------- 4.1 group or country?
-def agreement(data):
-    """For each MEP: average share of other MEPs who took the same position (notebook 4.1)."""
+def agreement(data, per_vote=False):
+    """For each MEP: average share of other MEPs who took the same position (notebook 4.1).
+    per_vote=True: the same shares averaged over the MEPs of each vote instead (for the trend over time)."""
     d = data.dropna(subset=["value"]).copy()
 
     def count(*cols):
@@ -78,6 +79,8 @@ def agreement(data):
     d["country"] = share(lambda n: n["country"] - n["both"])
     d["neither"] = share(lambda n: n["all"] - n["group"] - n["country"] + n["both"])
     d = d[d["group_code"] != "NI"]
+    if per_vote:
+        return d.groupby("vote_id")[["group", "country", "neither"]].mean()
     by_mep = d.groupby("member_id")[["group", "country", "neither"]].mean()
     enough = d.groupby("member_id").size() > data["vote_id"].nunique() / 2
     return by_mep[enough]
@@ -85,6 +88,7 @@ def agreement(data):
 
 agree = agreement(cmv)
 agree_one = agreement(cmv[cmv["vote_id"].isin(one_per_procedure["id"])])
+agree_vote = agreement(cmv, per_vote=True)
 
 
 # ---------------------------------------------------------------- 4.2 group unity
@@ -188,6 +192,17 @@ for _, v in climate.sort_values("timestamp", ascending=False).iterrows():
 avg_g = np.mean([v["g_coh"] for v in vote_list])
 avg_c = np.mean([v["c_coh"] for v in vote_list])
 
+# ---------------------------------------------------------------- trend by month
+mv = climate.set_index("id")[["timestamp"]].join(agree_vote * 100)
+mv["win"] = winning_side.reindex(mv.index)
+mv["month"] = mv["timestamp"].dt.to_period("M")
+monthly = mv.groupby("month").agg(n=("win", "size"), g=("group", "mean"), c=("country", "mean"),
+                                  x=("neither", "mean"), win=("win", "mean"))
+monthly = monthly.reindex(pd.period_range(monthly.index.min(), monthly.index.max(), freq="M"))   # months without votes
+MONTHLY = [{"m": str(m), "n": int(r.n) if r.n == r.n else 0,
+            **{k: (round(float(getattr(r, k)), 2) if getattr(r, k) == getattr(r, k) else None) for k in ["g", "c", "x", "win"]}}
+           for m, r in monthly.iterrows()]
+
 # ---------------------------------------------------------------- checks against the notebook outputs
 r = agree.mean() * 100
 assert len(climate) == 114 and len(final_t10) == 766 and len(votes) == 25962, "selection changed"
@@ -221,6 +236,8 @@ DATA = {
                      "y": round(float(p.y), 3)} for i, p in pca.iterrows()]},
     "division": [{"d": d, "n": int(row["votes"]), "all": round(float(row["all"]), 2), "one": round(float(row["one"]), 2)}
                  for d, row in division.iterrows()],
+    "monthly": MONTHLY, "n_final_t10": len(final_t10),
+    "win_other": round(float(division.loc["All other topics", "all"]), 2),
     "votes": vote_list, "avg_g": round(float(avg_g), 0), "avg_c": round(float(avg_c), 0),
     "glabel": GLABEL, "gcolor": GCOLOR, "gfull": GFULL, "order": ORDER,
     "n_meps_any": int(cmv["member_id"].nunique()), "n_proc": int(climate["procedure_reference"].nunique()),

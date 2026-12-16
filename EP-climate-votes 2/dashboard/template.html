@@ -4,389 +4,384 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Party or country? How the European Parliament votes on climate and energy – dashboard</title>
-<meta name="description" content="Interactive dashboard: 114 final votes of the European Parliament on environment and energy (July 2024 – Nov 2026). Do MEPs vote with their political group or with their country?">
+<meta name="description" content="Dashboard: 114 final votes of the European Parliament on environment and energy (July 2024 – Nov 2026). Do MEPs vote with their political group or with their country?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <script src="plotly.min.js"></script>
 <style>
-  :root { --eu:#003399; --navy:#0A1F5C; --gold:#FFCC00; --gold2:#E0A800; --ink:#1B2233; --muted:#5A6478;
-          --card:#FFFFFF; --bg:#F2F5FB; --line:#D5DBE7; --for:#2E9E5B; --against:#D64545; --abst:#AEB6C4; }
+  :root {
+    --bg: #F3F4F6; --tile: #FFFFFF; --line: #E2E5EA; --ink: #1D232B; --ink2: #3C4652; --muted: #6B7480; --faint: #9AA2AD;
+    --group: #1F4E9C; --country: #E07B39; --neither: #B9C0CA; --accent: #1F4E9C;
+    --for: #3A9D5D; --against: #D2504A; --abst: #C3C9D1;
+  }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
-  body { margin: 0; font-family: Inter, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg);
-         font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
-  h1, h2, h3, .kpi b, .num { font-family: Montserrat, Inter, sans-serif; }
-  a { color: var(--eu); }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 13px/1.45 "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
 
-  /* header */
-  header { background: linear-gradient(118deg, #071648 0%, var(--navy) 35%, var(--eu) 100%); color: #fff; padding: 28px 20px 30px;
-           position: relative; overflow: hidden; }
-  header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
-                  background: linear-gradient(90deg, var(--gold2), var(--gold) 30%, var(--gold) 70%, var(--gold2)); }
-  .stars { position: absolute; right: -40px; top: -40px; width: 230px; height: 230px; opacity: .16; }
-  .wrap { max-width: 1120px; margin: 0 auto; position: relative; }
-  .eyebrow { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: #C9D4F2; font-weight: 600; }
-  h1 { font-size: clamp(28px, 6vw, 46px); line-height: 1.08; margin: 10px 0 10px; font-weight: 800; }
-  h1 em { font-style: normal; color: var(--gold); }
-  header p { margin: 0; color: #DCE4F7; max-width: 720px; }
-  .team { margin-top: 12px; font-size: 14px; color: #C9D4F2; }
+  /* ---------- top bar ---------- */
+  .top { background: var(--tile); border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 1440px; margin: 0 auto; padding: 14px 20px 12px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .top h1 { font: 700 30px/1.05 "Source Serif 4", Georgia, serif; margin: 0; letter-spacing: -.2px; }
+  .top .bar { width: 2px; align-self: stretch; background: var(--ink); margin: 2px 2px; }
+  .top .sub { font: 600 18px/1.2 "Source Serif 4", Georgia, serif; color: var(--ink2); padding-bottom: 2px; }
+  .top .period { margin-left: auto; text-align: right; font: 700 17px/1.2 "Source Serif 4", Georgia, serif; padding-bottom: 2px; }
+  .top .period small { display: block; font: 400 11.5px "IBM Plex Sans", sans-serif; color: var(--muted); }
+  .lede { max-width: 1440px; margin: 0 auto; padding: 10px 20px 0; font-size: 14px; color: var(--ink2); }
+  .lede b { color: var(--ink); }
 
-  /* nav */
-  nav { position: sticky; top: 0; z-index: 10; background: rgba(242,245,251,.94); backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
-  nav .wrap::-webkit-scrollbar { display: none; }
-  nav a { flex: none; text-decoration: none; font-size: 14px; font-weight: 600; color: var(--navy); background: #fff;
-          border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; }
-  nav a:hover { border-color: var(--eu); }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 10px 20px 24px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; }
+  .tile { background: var(--tile); border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px 8px; min-width: 0; display: flex; flex-direction: column; }
+  .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s12 { grid-column: span 12; }
+  .th { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+  .th h2 { font-size: 13px; font-weight: 600; margin: 0; color: var(--ink); line-height: 1.3; }
+  .th h2 span { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+  .th .ctl { margin-left: auto; display: flex; gap: 0; flex: none; }
+  .ctl button { font: 500 11px "IBM Plex Sans", sans-serif; color: var(--ink2); background: #fff; border: 1px solid var(--line); padding: 3px 8px; cursor: pointer; }
+  .ctl button + button { border-left: 0; }
+  .ctl button:first-child { border-radius: 3px 0 0 3px; } .ctl button:last-child { border-radius: 0 3px 3px 0; }
+  .ctl button.on { background: var(--ink2); border-color: var(--ink2); color: #fff; }
+  .chart { width: 100%; flex: none; }
+  .foot { font-size: 11px; color: var(--muted); margin-top: auto; padding-top: 4px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--ink2); margin: 2px 0 2px; }
+  .key i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+  .key i.ln { height: 2px; vertical-align: 3px; width: 14px; }
 
-  main { padding: 18px 14px 40px; }
-  section { margin: 0 auto 18px; max-width: 1120px; }
-  .card { background: var(--card); border-radius: 14px; padding: 18px 18px 14px; box-shadow: 0 1px 2px rgba(10,31,92,.06), 0 4px 14px rgba(10,31,92,.05);
-          border-top: 4px solid var(--eu); }
-  .sec-head { display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; }
-  .sec-head .n { background: var(--gold); color: var(--navy); font-weight: 800; font-family: Montserrat; border-radius: 7px; padding: 2px 10px; font-size: 15px; }
-  .sec-head h2 { margin: 0; font-size: clamp(19px, 3.6vw, 25px); color: var(--navy); font-weight: 800; line-height: 1.2; }
-  .lead { margin: 0 0 10px; color: var(--muted); }
-  .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-  .grid2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  @media (min-width: 880px) { .grid2 { grid-template-columns: 1fr 1fr; } }
-  h3 { font-size: 16px; margin: 0 0 4px; color: var(--navy); }
+  /* ---------- KPI cards ---------- */
+  .kpi { padding: 10px 12px; }
+  .kpi .lbl { font-size: 11.5px; font-weight: 600; color: var(--ink2); text-transform: uppercase; letter-spacing: .4px; }
+  .kpi .row { display: flex; align-items: flex-end; gap: 10px; margin-top: 4px; }
+  .kpi .val { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -.5px; color: var(--ink); white-space: nowrap; }
+  .kpi .val small { font-size: 15px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .kpi .spark { flex: 1; height: 40px; min-width: 60px; }
+  .kpi .cmp { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .kpi .cmp b { color: var(--ink2); font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .meter { height: 8px; background: #EEF0F3; margin-top: 10px; position: relative; }
+  .meter span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--group); }
 
-  /* answer + KPIs */
-  .answer { background: var(--navy); color: #fff; border-radius: 14px; padding: 18px 20px; margin-top: -2px; border-left: 6px solid var(--gold); }
-  .answer b { color: var(--gold); }
-  .answer p { margin: 0; font-size: 17px; }
-  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
-  @media (min-width: 880px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
-  .kpi { background: #fff; border-radius: 14px; padding: 14px 14px 12px; box-shadow: 0 1px 2px rgba(10,31,92,.06); border-top: 4px solid var(--gold); }
-  .kpi b { display: block; font-size: clamp(24px, 5vw, 32px); color: var(--eu); line-height: 1.1; font-weight: 800; }
-  .kpi b small { font-size: .5em; color: var(--muted); font-weight: 700; }
-  .kpi span { font-size: 13.5px; color: var(--muted); display: block; margin-top: 4px; line-height: 1.35; }
+  /* ---------- vote explorer ---------- */
+  .pick { display: grid; grid-template-columns: 220px 1fr; gap: 6px; margin: 4px 0 8px; }
+  .pick input, .pick select { font: 12.5px "IBM Plex Sans", sans-serif; padding: 5px 8px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); width: 100%; min-width: 0; }
+  .vsum { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 3px; margin-bottom: 8px; }
+  .vsum > div { padding: 7px 10px; border-left: 1px solid var(--line); min-width: 0; }
+  .vsum > div:first-child { border-left: 0; }
+  .vsum .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 600; }
+  .vsum .v { font-size: 20px; font-weight: 600; line-height: 1.15; }
+  .vsum .t { font-size: 12.5px; font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .vsum .m { font-size: 11px; color: var(--muted); }
+  .tally { display: flex; height: 6px; margin-top: 5px; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 0 5px; border-radius: 2px; }
+  .badge.ok { background: #E3F2E8; color: #23703F; } .badge.ko { background: #FBE7E6; color: #A3302B; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .two h3 { font-size: 12px; font-weight: 600; margin: 0 0 2px; color: var(--ink2); }
+  .divided { font-size: 11.5px; color: var(--muted); margin: -2px 0 8px; }
+  .divided a { margin-right: 10px; white-space: nowrap; }
 
-  /* toggles */
-  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 4px 0 6px; flex-wrap: wrap; }
-  .seg button { border: 0; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted);
-                padding: 6px 12px; border-radius: 999px; cursor: pointer; }
-  .seg button.on { background: var(--eu); color: #fff; }
-  .chart { width: 100%; }
+  /* ---------- notes ---------- */
+  .notes { font-size: 12px; color: var(--ink2); }
+  .notes h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin: 10px 0 4px; }
+  .notes ul { margin: 0; padding-left: 16px; } .notes li { margin: 0 0 4px; }
+  footer { max-width: 1440px; margin: 0 auto; padding: 0 20px 26px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
 
-  /* vote explorer */
-  .picker { display: grid; gap: 8px; grid-template-columns: 1fr; margin-bottom: 10px; }
-  @media (min-width: 880px) { .picker { grid-template-columns: 260px 1fr; } }
-  input[type=search], select { font: inherit; font-size: 15px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: #fff; width: 100%; color: var(--ink); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
-  .chips button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; cursor: pointer; color: var(--navy); }
-  .chips button:hover { border-color: var(--eu); }
-  .vhead h3 { font-size: 18px; line-height: 1.3; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; font-size: 13px; }
-  .tag { border-radius: 6px; padding: 2px 8px; background: var(--bg); color: var(--muted); font-weight: 600; }
-  .tag.ok { background: #E3F4EA; color: #1E7A45; } .tag.ko { background: #FBE6E6; color: #A42F2F; }
-  .tally { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 6px 0 4px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
-  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; }
-  .compare div { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
-  .compare .num { font-size: 26px; font-weight: 800; color: var(--eu); display: block; line-height: 1.1; }
-  .compare .num.grey { color: var(--muted); }
-  .compare span { font-size: 13px; color: var(--muted); }
-
-  ul.method { margin: 6px 0 0; padding-left: 20px; } ul.method li { margin: 5px 0; }
-  footer { text-align: center; font-size: 13px; color: var(--muted); padding: 10px 16px 40px; }
+  /* ---------- responsive ---------- */
+  @media (max-width: 1180px) {
+    .s3 { grid-column: span 6; } .s4, .s5 { grid-column: span 6; } .s7, .s8 { grid-column: span 12; }
+  }
+  @media (max-width: 760px) {
+    .top .in { padding: 12px 14px 10px; gap: 4px 10px; }
+    .top h1 { font-size: 24px; } .top .bar { display: none; } .top .sub { width: 100%; font-size: 15px; }
+    .top .period { margin-left: 0; text-align: left; font-size: 14px; }
+    .lede { padding: 8px 14px 0; font-size: 13px; }
+    .wrap { padding: 8px 10px 20px; }
+    .grid { gap: 8px; }
+    .s3 { grid-column: span 6; } .s4, .s5, .s6, .s7, .s8 { grid-column: span 12; }
+    .kpi .val { font-size: 24px; } .kpi .spark { display: none; }
+    .pick { grid-template-columns: 1fr; }
+    .vsum { grid-template-columns: 1fr 1fr 1fr; } .vsum > div:first-child { grid-column: span 3; border-bottom: 1px solid var(--line); }
+    .vsum > div:nth-child(2) { border-left: 0; }
+    .two { grid-template-columns: 1fr; }
+    .divided a { display: block; white-space: normal; margin: 2px 0 0; }
+    footer { padding: 0 14px 20px; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <svg class="stars" viewBox="0 0 100 100" aria-hidden="true"><g fill="#FFCC00" id="ring"></g></svg>
-  <div class="wrap">
-    <div class="eyebrow">Interactive dashboard · Term project MIAGE M1 2IS · Université Toulouse Capitole</div>
-    <h1>Party or country?<br>How the European Parliament votes on <em>climate and energy</em></h1>
-    <p>Every final vote of the current Parliament on environment and energy: <b id="h-n"></b> votes, July 2024 – Nov 2026.
-      Data: HowTheyVote.eu. Tap or hover on the charts for details.</p>
-    <div class="team">Ali · Keyhan · Bach</div>
+<div class="top"><div class="in">
+  <h1>Party or Country?</h1><span class="bar"></span>
+  <span class="sub">European Parliament · Climate &amp; Energy Votes</span>
+  <div class="period">Jul 2024 – Nov 2026<small>10th Parliament · HowTheyVote.eu</small></div>
+</div></div>
+<p class="lede">On climate and energy, MEPs vote with their <b>European political group</b>, not with their <b>country</b>.
+  Groups vote almost as one, and climate is only slightly more divisive than other topics.</p>
+
+<div class="wrap">
+<div class="grid">
+  <!-- KPI row -->
+  <div class="tile kpi s3"><div class="lbl">Climate &amp; energy votes</div>
+    <div class="row"><div class="val" id="k-votes"></div><div class="spark" id="sp-votes"></div></div>
+    <div class="cmp" id="k-votes-c"></div></div>
+  <div class="tile kpi s3"><div class="lbl">Agreement with own group</div>
+    <div class="row"><div class="val" id="k-gc"></div><div class="spark" id="sp-gc"></div></div>
+    <div class="cmp" id="k-gc-c"></div></div>
+  <div class="tile kpi s3"><div class="lbl">MEPs closer to group than country</div>
+    <div class="row"><div class="val" id="k-closer"></div></div>
+    <div class="meter"><span id="k-closer-m"></span></div>
+    <div class="cmp" id="k-closer-c"></div></div>
+  <div class="tile kpi s3"><div class="lbl">Winning side, climate votes</div>
+    <div class="row"><div class="val" id="k-win"></div><div class="spark" id="sp-win"></div></div>
+    <div class="cmp" id="k-win-c"></div></div>
+
+  <!-- row 2 -->
+  <div class="tile s4">
+    <div class="th"><h2>1 · Group or country?<span>How often an MEP takes the same position as…</span></h2>
+      <div class="ctl" data-k="gc"><button class="on" data-v="all">All votes</button><button data-v="one">1 per law</button></div></div>
+    <div id="c-gc" class="chart" style="height:220px"></div>
+    <div class="foot" id="gc-note"></div>
   </div>
-</header>
-
-<nav><div class="wrap">
-  <a href="#answer">Answer</a><a href="#data">The data</a><a href="#q1">1 · Group or country</a>
-  <a href="#q2">2 · Group unity</a><a href="#map">Climate map</a><a href="#q3">3 · Divided?</a>
-  <a href="#explore">Explore a vote</a><a href="#method">Method</a>
-</div></nav>
-
-<main>
-<section id="answer">
-  <div class="answer"><p>On climate and energy, MEPs vote with their <b>European political group</b>, not with their
-    <b>country</b>.</p></div>
-  <div class="kpis" id="kpis"></div>
-</section>
-
-<section id="data">
-  <div class="sec-head"><h2>The data: from 25,962 votes to the climate votes</h2></div>
-  <div class="grid2">
-    <div class="card">
-      <h3>How we select the votes</h3>
-      <p class="lead">Final votes only (the Parliament's decision on a text), current Parliament only (its groups changed at the 2024 election).</p>
-      <div id="c-funnel" class="chart"></div>
-      <p class="note">Bar length on a log scale, so that the last step stays visible.</p>
-    </div>
-    <div class="card">
-      <h3>What the climate votes are about</h3>
-      <p class="lead">Official topic codes of the Parliament's Legislative Observatory (OEIL). A vote can have several topics.</p>
-      <div class="seg" data-target="topics"><button class="on" data-v="10">Top 10</button><button data-v="99">All topics</button></div>
-      <div id="c-topics" class="chart"></div>
-      <div class="legend"><span><i style="background:var(--eu)"></i>Environment (3.70)</span><span><i style="background:#E0A800"></i>Energy (3.60)</span></div>
-    </div>
+  <div class="tile s4">
+    <div class="th"><h2>Agreement over time<span>Average per vote, by quarter</span></h2></div>
+    <div class="key"><span><i class="ln" style="background:var(--group)"></i>same group, other country</span><span><i class="ln" style="background:var(--country)"></i>same country, other group</span><span><i class="ln" style="background:var(--neither)"></i>neither</span></div>
+    <div id="c-trend" class="chart" style="height:200px"></div>
+    <div class="foot">The gap is there in every quarter, not only on average.</div>
   </div>
-</section>
-
-<section id="q1">
-  <div class="sec-head"><span class="n">1</span><h2>MEPs vote with their group, not their country</h2></div>
-  <div class="grid2">
-    <div class="card">
-      <h3>How often an MEP takes the same position as…</h3>
-      <p class="lead">Average over all MEPs and votes. Absences are left out.</p>
-      <div class="seg" data-target="gc"><button class="on" data-v="all">All votes</button><button data-v="one">One vote per law</button></div>
-      <div id="c-gc" class="chart"></div>
-      <p class="note" id="gc-note"></p>
-    </div>
-    <div class="card">
-      <h3>Every MEP, one dot</h3>
-      <p class="lead">Above the dashed line: the MEP agrees more with group colleagues from other countries than with compatriots from other groups.</p>
-      <div id="c-meps" class="chart"></div>
-      <p class="note">Tap a group in the legend to hide or show it.</p>
-    </div>
+  <div class="tile s4">
+    <div class="th"><h2>Every MEP<span>Agreement with own group vs with compatriots</span></h2></div>
+    <div id="c-meps" class="chart" style="height:250px"></div>
+    <div class="foot">Above the dashed line = closer to the group. Hover a dot for the MEP.</div>
   </div>
-</section>
 
-<section id="q2">
-  <div class="sec-head"><span class="n">2</span><h2>Every group votes almost as one</h2></div>
-  <div class="card">
-    <p class="lead">Share of a group's voting members who take the group's most common position on a vote, averaged over the votes.
-      100% = everyone votes the same way.</p>
-    <div class="seg" data-target="unity"><button class="on" data-v="all">All votes</button><button data-v="one">One vote per law</button></div>
-    <div id="c-unity" class="chart"></div>
-    <p class="note" id="unity-note"></p>
+  <!-- row 3 -->
+  <div class="tile s4">
+    <div class="th"><h2>2 · Group unity<span>Members taking the group's most common position</span></h2>
+      <div class="ctl" data-k="unity"><button class="on" data-v="all">All votes</button><button data-v="one">1 per law</button></div></div>
+    <div id="c-unity" class="chart" style="height:250px"></div>
+    <div class="foot" id="unity-note"></div>
   </div>
-</section>
-
-<section id="map">
-  <div class="sec-head"><h2>The climate map of the Parliament</h2></div>
-  <div class="card">
-    <p class="lead">Each dot is an MEP, placed by how they voted on the climate votes (principal component analysis). MEPs who vote alike are close.
-      The dots sort themselves by <b>group</b>, from the left to the right, with the EPP in the middle.</p>
-    <div id="c-pca" class="chart"></div>
-    <p class="note" id="pca-note"></p>
+  <div class="tile s4">
+    <div class="th"><h2>Climate map<span>MEPs placed by how they voted (PCA)</span></h2></div>
+    <div id="c-pca" class="chart" style="height:250px"></div>
+    <div class="foot" id="pca-note"></div>
   </div>
-</section>
-
-<section id="q3">
-  <div class="sec-head"><span class="n">3</span><h2>Climate is only slightly more divided than other topics</h2></div>
-  <div class="card">
-    <p class="lead">Average size of the winning side (votes for and against). 50% = the Parliament is split in half; 100% = everyone agrees.</p>
-    <div class="seg" data-target="div"><button class="on" data-v="all">All votes</button><button data-v="one">One vote per law</button></div>
-    <div id="c-div" class="chart"></div>
-    <p class="note">Policy domains with at least 40 final votes since July 2024. A vote can belong to several domains.</p>
+  <div class="tile s4">
+    <div class="th"><h2>3 · Division by policy domain<span>Average size of the winning side · lower = more divided</span></h2>
+      <div class="ctl" data-k="div"><button class="on" data-v="all">All votes</button><button data-v="one">1 per law</button></div></div>
+    <div id="c-div" class="chart" style="height:250px"></div>
+    <div class="foot">Domains with ≥ 40 final votes since July 2024. 50% = split in half.</div>
   </div>
-</section>
 
-<section id="explore">
-  <div class="sec-head"><h2>Explore a vote</h2></div>
-  <div class="card">
-    <p class="lead">Pick any of the climate votes: see how each group and each country voted. Groups are usually one colour; countries are mixed.</p>
-    <div class="picker">
-      <input type="search" id="q" placeholder="Search a vote (e.g. deforestation, wolf, CO2)…">
-      <select id="pick" aria-label="Vote"></select>
-    </div>
-    <div class="chips" id="divided"></div>
-    <div id="vote"></div>
-    <div class="grid2">
-      <div><h3>By political group</h3><div id="c-vg" class="chart"></div></div>
+  <!-- row 4 -->
+  <div class="tile s8">
+    <div class="th"><h2>Vote explorer<span>How each group and each country voted on one climate vote</span></h2></div>
+    <div class="pick"><input type="search" id="q" placeholder="Search a vote…"><select id="pick" aria-label="Vote"></select></div>
+    <div class="divided" id="divided"></div>
+    <div class="vsum" id="vsum"></div>
+    <div class="two">
+      <div><h3>By political group</h3><div id="c-vg" class="chart" style="height:250px"></div></div>
       <div><h3>By country</h3><div id="c-vc" class="chart"></div></div>
     </div>
-    <div class="legend"><span><i style="background:var(--for)"></i>For</span><span><i style="background:var(--against)"></i>Against</span><span><i style="background:var(--abst)"></i>Abstention</span></div>
+    <div class="key" style="margin-top:4px"><span><i style="background:var(--for)"></i>For</span><span><i style="background:var(--against)"></i>Against</span><span><i style="background:var(--abst)"></i>Abstention</span></div>
   </div>
-</section>
-
-<section id="method">
-  <div class="sec-head"><h2>Method and limits</h2></div>
-  <div class="card">
-    <ul class="method">
-      <li><b>Data:</b> HowTheyVote.eu export of 12 Dec 2026 (ODbL): every roll-call vote of the European Parliament with the position of each MEP, their group and country.</li>
-      <li><b>Climate votes:</b> final votes since 16 July 2024 with an OEIL topic code starting with 3.70 (environment) or 3.60 (energy).</li>
-      <li><b>Coding:</b> FOR, AGAINST and ABSTENTION are positions; absences are left out (only the climate map counts them as neutral).</li>
-      <li><b>Robustness:</b> some laws have several final votes (e.g. a vote to reject, then a vote on the text). "One vote per law" keeps the last vote on each text; the results hold.</li>
-      <li><b>Reading "for":</b> in a rejection vote or an objection, voting FOR means opposing the proposal. We compare who votes together, not who is "for" or "against" the climate.</li>
-      <li><b>Limits:</b> these are averages. National interests can still split a group on a specific vote: on the proposal to reject the Soil Monitoring Law (Oct 2025), the EPP split 73 for, 72 against.</li>
-    </ul>
+  <div class="tile s4">
+    <div class="th"><h2>Scope<span>From all roll-call votes to the climate votes</span></h2></div>
+    <div id="c-funnel" class="chart" style="height:150px"></div>
+    <div class="th" style="margin-top:8px"><h2>Topics<span>OEIL codes · a vote can have several</span></h2>
+      <div class="ctl" data-k="topics"><button class="on" data-v="8">Top 8</button><button data-v="99">All</button></div></div>
+    <div id="c-topics" class="chart"></div>
+    <div class="key"><span><i style="background:var(--group)"></i>Environment 3.70</span><span><i style="background:#8FA3C7"></i>Energy 3.60</span></div>
+    <div class="notes" style="margin-top:6px">
+      <h3>Notes</h3>
+      <ul>
+        <li>Final votes only (the Parliament's decision on a text), since 16 July 2024.</li>
+        <li>FOR, AGAINST, ABSTENTION are positions; absences are left out (the map counts them as neutral).</li>
+        <li>"1 per law" keeps the last vote on each text: the results hold.</li>
+        <li>In a rejection or objection, FOR opposes the proposal: we compare who votes together.</li>
+        <li>Averages hide single votes: on rejecting the Soil Monitoring Law (Oct 2025) the EPP split 73–72.</li>
+      </ul>
+    </div>
   </div>
-</section>
-</main>
+</div>
+</div>
 
-<footer>Ali · Keyhan · Bach — Master MIAGE 2IS, Université Toulouse Capitole · Analysis: <code>notebooks/climate_analysis.ipynb</code><br>
-  Source: <a href="https://howtheyvote.eu">HowTheyVote.eu</a> (ODbL) · <span id="url"></span></footer>
+<footer><span>Ali · Keyhan · Bach — Master MIAGE 2IS, Université Toulouse Capitole · analysis: notebooks/climate_analysis.ipynb</span>
+  <span>Source: <a href="https://howtheyvote.eu">HowTheyVote.eu</a> (ODbL), export of 12 Dec 2026</span></footer>
 
 <script>
 const D = /*__DATA__*/null;
-const EU = "#003399", NAVY = "#0A1F5C", GOLD = "#FFCC00", GREY = "#C5CBD6", INK = "#1B2233", MUTED = "#5A6478";
-const POS = [["For", "#2E9E5B"], ["Against", "#D64545"], ["Abstention", "#AEB6C4"]];
+const C = {group: "#1F4E9C", country: "#E07B39", neither: "#B9C0CA", ink: "#1D232B", ink2: "#3C4652", muted: "#6B7480",
+           grid: "#EDEFF2", line: "#E2E5EA", hl: "#1F4E9C", light: "#C9CFD7", energy: "#8FA3C7"};
+const POS = [["For", "#3A9D5D"], ["Against", "#D2504A"], ["Abstention", "#C3C9D1"]];
 const CFG = {displayModeBar: false, responsive: true};
-const small = () => window.innerWidth < 600;
-const base = (h, extra = {}) => Object.assign({
-  height: h, margin: {l: 10, r: 14, t: 6, b: 10}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-  font: {family: "Inter, Helvetica Neue, Arial", size: small() ? 12 : 13, color: INK},
-  hoverlabel: {font: {family: "Inter"}, bgcolor: "#fff", bordercolor: GREY}, showlegend: false}, extra);
+const FONT = "IBM Plex Sans, Helvetica Neue, Arial, sans-serif";
+const small = () => window.innerWidth < 760;
+const L = (extra = {}) => Object.assign({
+  margin: {l: 8, r: 8, t: 4, b: 4}, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+  font: {family: FONT, size: 11, color: C.ink2}, showlegend: false, bargap: .3,
+  hoverlabel: {font: {family: FONT, size: 12}, bgcolor: "#fff", bordercolor: C.line}}, extra);
+const pct = (n, d = 0) => n.toFixed(d) + "%";
 const fmt = n => n.toLocaleString("en-US");
-const plain = t => t.replace(/<[^>]+>/g, "").split(/<br>|\n/)[0];
-const lm = labels => Math.min(small() ? 175 : 230, 18 + 7.4 * Math.max(...labels.map(l => Math.max(...l.split("<br>").map(x => x.replace(/<[^>]+>/g, "").length)))));
-const pct = n => Math.round(n) + "%";
+const lm = labels => 10 + 6.3 * Math.max(...labels.map(l => l.replace(/<[^>]+>/g, "").length));
+const ax0 = {visible: false, fixedrange: true, autorange: false};
+const cat = (extra = {}) => Object.assign({autorange: "reversed", ticks: "outside", ticklen: 5, tickcolor: "rgba(0,0,0,0)", fixedrange: true, tickfont: {size: 11, color: C.ink2}}, extra);
+const hbar = (y, x, color, text, hover, extra = {}) => Object.assign({type: "bar", orientation: "h", y, x, marker: {color},
+  text, textposition: "outside", cliponaxis: false, textfont: {size: 11, color: C.ink}, hovertemplate: hover}, extra);
 
-// EU star ring in the header
-(() => { const g = document.getElementById("ring"); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6;
-  const x = 50 + 36 * Math.sin(a), y = 50 - 36 * Math.cos(a);
-  g.insertAdjacentHTML("beforeend", `<polygon transform="translate(${x} ${y}) scale(.55)" points="0,-8 1.9,-2.5 7.6,-2.5 3,1 4.7,6.5 0,3.2 -4.7,6.5 -3,1 -7.6,-2.5 -1.9,-2.5"/>`); } })();
+// quarters from months (each vote counts once)
+const Q = (() => { const q = {};
+  D.monthly.forEach(m => { const [y, mo] = m.m.split("-").map(Number), k = `${y} Q${Math.ceil(mo / 3)}`;
+    q[k] = q[k] || {k, n: 0, g: 0, c: 0, x: 0, win: 0};
+    if (m.n) { q[k].n += m.n; ["g", "c", "x", "win"].forEach(v => q[k][v] += m[v] * m.n); } });
+  return Object.values(q).filter(r => r.n).map(r => ({k: r.k, n: r.n, g: r.g / r.n, c: r.c / r.n, x: r.x / r.n, win: r.win / r.n})); })();
 
-document.getElementById("h-n").textContent = D.funnel[3][2];
-document.getElementById("url").textContent = D.url;
+// ---------- KPIs
+const env = D.division.find(d => d.d === "Environment and energy"), oth = D.division.find(d => d.d === "All other topics");
+document.getElementById("k-votes").textContent = D.funnel[3][2];
+document.getElementById("k-votes-c").innerHTML = `of <b>${fmt(D.n_final_t10)}</b> final votes (${pct(D.funnel[3][2] / D.n_final_t10 * 100)}) · ${D.n_proc} laws`;
+document.getElementById("k-gc").innerHTML = `${pct(D.gc.all[0])}`;
+document.getElementById("k-gc-c").innerHTML = `<span class="dot" style="background:${C.country}"></span>vs <b>${pct(D.gc.all[1])}</b> with compatriots · <b>${pct(D.gc.all[2])}</b> with neither`;
+document.getElementById("k-closer").innerHTML = `${D.gc.closer}<small> / ${D.gc.meps}</small>`;
+document.getElementById("k-closer-m").style.width = (D.gc.closer / D.gc.meps * 100) + "%";
+document.getElementById("k-closer-c").innerHTML = `${pct(D.gc.closer / D.gc.meps * 100, 1)} of MEPs · the exception: one Finnish EPP member`;
+document.getElementById("k-win").innerHTML = `${pct(env.all)}`;
+document.getElementById("k-win-c").innerHTML = `vs <b>${pct(oth.all)}</b> on other topics · only agriculture is lower`;
 
-// KPIs
-const gcA = D.gc.all;
-const kpis = [
-  [`${pct(gcA[0])} <small>vs ${pct(gcA[1])}</small>`, "agreement with group colleagues from other countries, vs compatriots from other groups"],
-  [`${D.gc.closer}<small> / ${D.gc.meps}</small>`, "MEPs closer to their group than to their country"],
-  [`${pct(Math.min(...D.unity.order.map(g => D.unity.all[g])))}–${pct(Math.max(...D.unity.order.map(g => D.unity.all[g])))}`, "unity of the political groups (non-attached MEPs: " + pct(D.unity.all.NI) + ")"],
-  [`${pct(D.division.find(d => d.d === "Environment and energy").all)} <small>vs ${pct(D.division.find(d => d.d === "All other topics").all)}</small>`, "average winning side on climate vs other topics: only slightly more divided"],
-];
-document.getElementById("kpis").innerHTML = kpis.map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+function spark(id, x, y, color, type = "line", ref = null) {
+  const tr = type === "bar" ? [{type: "bar", x, y, marker: {color}, hovertemplate: "%{x}: %{y} votes<extra></extra>"}]
+    : [{type: "scatter", mode: "lines", x, y, line: {color, width: 1.8, shape: "spline", smoothing: .6}, connectgaps: true, hovertemplate: "%{x}: %{y:.0f}%<extra></extra>"}];
+  if (ref !== null) tr.push({type: "scatter", mode: "lines", x: [x[0], x[x.length - 1]], y: [ref, ref], line: {color: C.light, width: 1, dash: "dot"}, hoverinfo: "skip"});
+  const vals = y.filter(v => v != null).concat(ref !== null ? [ref] : []);
+  Plotly.react(id, tr, L({margin: {l: 0, r: 0, t: 2, b: 2}, bargap: .25, xaxis: Object.assign({}, ax0, {type: "category", autorange: true}),
+    yaxis: Object.assign({}, ax0, type === "bar" ? {autorange: true} : {range: [Math.min(...vals) - 4, Math.max(...vals) + 4]})}), CFG);
+}
 
-// toggles
-const state = {topics: "10", gc: "all", unity: "all", div: "all"};
-document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
-  if (!e.target.dataset.v) return;
-  seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === e.target));
-  state[seg.dataset.target] = e.target.dataset.v; draw[seg.dataset.target]();
-}));
+// ---------- charts
+const state = {gc: "all", unity: "all", div: "all", topics: "8"};
+document.querySelectorAll(".ctl").forEach(c => c.addEventListener("click", e => { const v = e.target.dataset.v; if (!v) return;
+  c.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === e.target)); state[c.dataset.k] = v; draw[c.dataset.k](); }));
 
-const hbar = (y, x, colors, text, hover) => ({type: "bar", orientation: "h", y, x, marker: {color: colors}, text,
-  textposition: "outside", cliponaxis: false, hovertemplate: hover || "%{y}: %{x}<extra></extra>", textfont: {size: small() ? 12 : 14}});
-
-const SHORT = {"Information and communication": "Info. & communication", "Relations with other countries": "Other countries",
-  "Foreign and security policy": "Foreign & security", "Environment and energy": "Environment & energy"};
-const dn = d => small() && SHORT[d] ? SHORT[d] : d;
 const draw = {
-  funnel() {
-    const f = D.funnel, y = f.map(r => small() ? `<b>${r[0].replace("All roll-call votes", "All votes").replace("Current Parliament", "Since July 2024")}</b>` : `<b>${r[0]}</b><br><span style="color:${MUTED}">${r[1]}</span>`);
-    Plotly.react("c-funnel", [hbar(y, f.map(r => r[2]), [NAVY, EU, "#3F66C4", GOLD], f.map(r => "<b>" + fmt(r[2]) + "</b>"),
-      "%{x:,} votes<extra></extra>")], base(260, {margin: {l: small() ? 112 : 180, r: 14, t: 6, b: 10}, yaxis: {autorange: "reversed", ticks: "", showline: false},
-      xaxis: {type: "log", visible: false, range: [1.3, Math.log10(f[0][2]) + (small() ? 0.85 : 0.55)]}, bargap: .32}), CFG);
-  },
-  topics() {
-    const t = D.topics.slice(0, +state.topics), L = small() ? 24 : 46, short = s => s.length > L ? s.slice(0, L - 2).trim() + "…" : s;
-    Plotly.react("c-topics", [hbar(t.map(r => short(r[1])), t.map(r => r[2]), t.map(r => r[0].startsWith("3.70") ? EU : "#E0A800"),
-      t.map(r => r[2]), "%{customdata}<br>%{x} votes<extra></extra>")].map(tr => Object.assign(tr, {customdata: t.map(r => r[0] + " " + r[1])})),
-      base(20 + t.length * 27, {yaxis: {autorange: "reversed", ticks: ""}, xaxis: {visible: false, range: [0, Math.max(...t.map(r => r[2])) * 1.15]}, bargap: .3,
-      margin: {l: lm(t.map(r => short(r[1]))), r: 14, t: 6, b: 6}}), CFG);
+  kpis() {
+    spark("sp-votes", D.monthly.map(m => m.m), D.monthly.map(m => m.n), C.light, "bar");
+    spark("sp-gc", Q.map(q => q.k), Q.map(q => q.g), C.group, "line", null);
+    spark("sp-win", Q.map(q => q.k), Q.map(q => q.win), C.ink2, "line", oth.all);
   },
   gc() {
-    const v = D.gc[state.gc], y = ["<b>Same group</b>,<br>other country", "<b>Same country</b>,<br>other group", "<b>Neither</b><br>(baseline)"];
-    Plotly.react("c-gc", [hbar(y, v, [EU, GREY, "#E3E7EF"], v.map(x => "<b>" + pct(x) + "</b>"), "%{x:.1f}%<extra></extra>")],
-      base(230, {margin: {l: 120, r: 14, t: 6, b: 10}, yaxis: {autorange: "reversed", ticks: ""}, xaxis: {visible: false, range: [0, 112]}, bargap: .3}), CFG);
+    const v = D.gc[state.gc], y = ["Same group,<br>other country", "Same country,<br>other group", "Neither<br>(baseline)"];
+    Plotly.react("c-gc", [hbar(y, v, [C.group, C.country, C.neither], v.map(x => "<b>" + pct(x) + "</b>"), "%{x:.1f}%<extra></extra>", {textfont: {size: 13, color: C.ink}})],
+      L({margin: {l: 92, r: 10, t: 4, b: 4}, yaxis: cat(), xaxis: Object.assign({}, ax0, {range: [0, 112]}), bargap: .38}), CFG);
     document.getElementById("gc-note").innerHTML = state.gc === "all"
-      ? `${D.gc.n_all} votes, ${D.gc.meps} MEPs (non-attached MEPs and MEPs present on half of the votes or fewer left out). Compatriots from other groups agree <b>barely more than complete strangers</b>.`
-      : `${D.gc.n_one} votes: the last vote on each text only. The result holds: ${pct(v[0])} vs ${pct(v[1])}.`;
+      ? `${D.gc.n_all} votes · ${D.gc.meps} MEPs. Compatriots agree barely more than strangers.`
+      : `${D.gc.n_one} votes (last vote on each law). Same result: ${pct(v[0])} vs ${pct(v[1])}.`;
+  },
+  trend() {
+    const x = Q.map(q => small() ? q.k.replace(/^20(\d\d) (Q\d)$/, "$2 '$1") : q.k), mk = (k, col, name) => ({type: "scatter", mode: "lines+markers", name, x, y: Q.map(q => q[k]),
+      line: {color: col, width: 2}, marker: {size: 5, color: col}, customdata: Q.map(q => q.n),
+      hovertemplate: `${name}: %{y:.0f}%<br>%{x} · %{customdata} votes<extra></extra>`});
+    Plotly.react("c-trend", [mk("x", C.neither, "Neither"), mk("c", C.country, "Same country"), mk("g", C.group, "Same group")],
+      L({margin: {l: 30, r: 8, t: 6, b: 30}, xaxis: {type: "category", tickfont: {size: 10}, fixedrange: true, showgrid: false, linecolor: C.line, tickangle: 0, nticks: small() ? 5 : 9},
+         yaxis: {range: [40, 100], ticksuffix: "%", gridcolor: C.grid, tickfont: {size: 10}, fixedrange: true, zeroline: false}}), CFG);
   },
   meps() {
     const tr = D.order.filter(g => g !== "NI").map(g => { const m = D.meps.filter(p => p.g === g);
       return {type: "scatter", mode: "markers", name: D.glabel[g], x: m.map(p => p.x), y: m.map(p => p.y),
-        text: m.map(p => `<b>${p.n}</b><br>${D.glabel[g]} · ${p.c}`), marker: {color: D.gcolor[g], size: small() ? 5 : 6, opacity: .8},
-        hovertemplate: "%{text}<br>with group: %{y:.0f}%<br>with country: %{x:.0f}%<extra></extra>"}; });
-    Plotly.react("c-meps", tr, base(small() ? 360 : 400, {showlegend: true, legend: {orientation: "h", y: small() ? -0.3 : -0.2, font: {size: 12}},
-      margin: {l: 52, r: 10, t: 6, b: 40},
-      xaxis: {title: {text: "agrees with compatriots from other groups (%)", font: {size: 12}}, range: [20, 100], tickvals: [40, 60, 80, 100], gridcolor: "#EEF1F6", zeroline: false},
-      yaxis: {title: {text: "agrees with own group (%)", font: {size: 12}}, range: [20, 100], tickvals: [40, 60, 80, 100], gridcolor: "#EEF1F6", zeroline: false},
-      shapes: [{type: "line", x0: 20, y0: 20, x1: 100, y1: 100, line: {color: MUTED, dash: "dash", width: 1}}],
-      annotations: [{x: 21, y: 30, text: "↖ closer to the <b>group</b>", showarrow: false, xanchor: "left", font: {color: EU, size: 12}},
-                    {x: 97, y: 26, text: "closer to the <b>country</b>", showarrow: false, xanchor: "right", font: {color: MUTED, size: 12}}]}), CFG);
+        text: m.map(p => `<b>${p.n}</b><br>${D.glabel[g]} · ${p.c}`), marker: {color: D.gcolor[g], size: 4.5, opacity: .8},
+        hovertemplate: "%{text}<br>with group %{y:.0f}% · with compatriots %{x:.0f}%<extra></extra>"}; });
+    Plotly.react("c-meps", tr, L({margin: {l: 34, r: 8, t: 4, b: 30}, showlegend: true,
+      legend: {orientation: "h", y: 1.02, yanchor: "bottom", x: 0, font: {size: 9.5}, itemsizing: "constant", itemwidth: 20},
+      xaxis: {title: {text: "with compatriots of other groups (%)", font: {size: 10}, standoff: 4}, range: [20, 100], dtick: 20, gridcolor: C.grid, zeroline: false, tickfont: {size: 10}},
+      yaxis: {title: {text: "with own group (%)", font: {size: 10}, standoff: 2}, range: [20, 100], dtick: 20, gridcolor: C.grid, zeroline: false, tickfont: {size: 10}},
+      shapes: [{type: "line", x0: 20, y0: 20, x1: 100, y1: 100, line: {color: C.muted, dash: "dash", width: 1}}]}), CFG);
   },
   unity() {
     const u = D.unity[state.unity], gs = [...D.unity.order].sort((a, b) => u[b] - u[a]).concat(["NI"]);
-    Plotly.react("c-unity", [hbar(gs.map(g => g === "NI" ? (small() ? "Non-attached" : "Non-attached (no group)") : D.glabel[g]), gs.map(g => u[g]),
-      gs.map(g => g === "NI" ? GREY : D.gcolor[g]), gs.map(g => "<b>" + pct(u[g]) + "</b>"),
-      "%{customdata}: %{x:.1f}%<extra></extra>")].map(t => Object.assign(t, {customdata: gs.map(g => D.gfull[g])})),
-      base(330, {margin: {l: small() ? 165 : 175, r: 14, t: 6, b: 10}, yaxis: {autorange: "reversed", ticks: ""}, xaxis: {visible: false, range: [0, 110]}, bargap: .28}), CFG);
+    Plotly.react("c-unity", [hbar(gs.map(g => D.glabel[g]), gs.map(g => u[g]), gs.map(g => g === "NI" ? C.light : D.gcolor[g]),
+      gs.map(g => pct(u[g])), "%{customdata}: %{x:.1f}%<extra></extra>", {customdata: gs.map(g => D.gfull[g])})],
+      L({margin: {l: 80, r: 10, t: 2, b: 4}, yaxis: cat(), xaxis: Object.assign({}, ax0, {range: [0, 110]}), bargap: .3}), CFG);
     const lo = Math.min(...D.unity.order.map(g => u[g])), hi = Math.max(...D.unity.order.map(g => u[g]));
-    document.getElementById("unity-note").innerHTML = `All groups between <b>${pct(lo)}</b> and <b>${pct(hi)}</b>: each group behaves almost like a single voter.
-      MEPs with no group reach only ${pct(u.NI)}.` + (state.unity === "one" ? " (One vote per law: the order of the groups in the middle changes a little.)" : "");
+    document.getElementById("unity-note").textContent = `Groups ${pct(lo)}–${pct(hi)}: each behaves almost like one voter. Non-attached MEPs: ${pct(u.NI)}.`;
   },
   pca() {
     const tr = D.order.map(g => { const m = D.pca.pts.filter(p => p.g === g);
       return {type: "scatter", mode: "markers", name: D.glabel[g], x: m.map(p => p.x), y: m.map(p => p.y),
-        text: m.map(p => `<b>${p.n}</b><br>${D.glabel[g]} · ${p.c}`), marker: {color: D.gcolor[g], size: small() ? 5 : 7, opacity: .85},
-        hovertemplate: "%{text}<extra></extra>"}; });
-    Plotly.react("c-pca", tr, base(small() ? 380 : 460, {showlegend: true, legend: {orientation: "h", y: small() ? -0.2 : -0.12, font: {size: 12}},
-      margin: {l: 28, r: 10, t: 6, b: 34},
-      xaxis: {title: {text: `main axis of disagreement (${D.pca.ev[0]}% of differences)`, font: {size: 12}}, showticklabels: false, zeroline: false, showgrid: false, showline: true, linecolor: GREY},
-      yaxis: {title: {text: `second axis (${D.pca.ev[1]}%)`, font: {size: 12}}, showticklabels: false, zeroline: false, showgrid: false, showline: true, linecolor: GREY}}), CFG);
-    document.getElementById("pca-note").textContent = `${D.pca.n} MEPs present on more than half of the ${D.funnel[3][2]} votes. Only on this map, an absence counts as a neutral position.`;
+        text: m.map(p => `<b>${p.n}</b><br>${D.glabel[g]} · ${p.c}`), marker: {color: D.gcolor[g], size: 4.5, opacity: .85}, hovertemplate: "%{text}<extra></extra>"}; });
+    Plotly.react("c-pca", tr, L({margin: {l: 18, r: 6, t: 4, b: 22}, showlegend: true,
+      legend: {orientation: "h", y: 1.02, yanchor: "bottom", x: 0, font: {size: 9.5}, itemsizing: "constant", itemwidth: 20},
+      xaxis: {title: {text: `left ↔ right · ${D.pca.ev[0]}% of differences`, font: {size: 10}, standoff: 2}, showticklabels: false, zeroline: false, showgrid: false, showline: true, linecolor: C.line},
+      yaxis: {title: {text: `${D.pca.ev[1]}%`, font: {size: 10}, standoff: 2}, showticklabels: false, zeroline: false, showgrid: false, showline: true, linecolor: C.line}}), CFG);
+    document.getElementById("pca-note").textContent = `${D.pca.n} MEPs. They sort by group, with the EPP in the middle.`;
   },
   div() {
-    const d = [...D.division].sort((a, b) => a[state.div] - b[state.div]);
-    const col = d.map(r => r.d === "Environment and energy" ? EU : r.d === "All other topics" ? MUTED : GREY);
-    Plotly.react("c-div", [hbar(d.map(r => (r.d === "Environment and energy" || r.d === "All other topics" ? `<b>${dn(r.d)}</b>` : dn(r.d))),
-      d.map(r => r[state.div]), col, d.map(r => "<b>" + pct(r[state.div]) + "</b>"), "%{y}<br>winning side: %{x:.1f}%<br>%{customdata} votes<extra></extra>")]
-      .map(t => Object.assign(t, {customdata: d.map(r => r.n)})),
-      base(60 + d.length * 30, {margin: {l: lm(d.map(r => dn(r.d))), r: 14, t: 22, b: 6}, yaxis: {autorange: "reversed", ticks: ""}, xaxis: {range: [0, 108], visible: false}, bargap: .28,
-        shapes: [{type: "line", x0: 50, x1: 50, yref: "paper", y0: 0, y1: 1, line: {color: GREY, dash: "dot", width: 1}}],
-        annotations: [{x: 50, yref: "paper", y: 1.0, yanchor: "bottom", text: "50% = split in half", showarrow: false, font: {size: 11, color: MUTED}}]}), CFG);
+    const SH = {"Information and communication": "Information & comm.", "Relations with other countries": "Other countries",
+      "Foreign and security policy": "Foreign & security", "Environment and energy": "Environment & energy"};
+    const d = [...D.division].sort((a, b) => a[state.div] - b[state.div]), nm = r => SH[r.d] || r.d;
+    const isE = r => r.d === "Environment and energy", isO = r => r.d === "All other topics";
+    Plotly.react("c-div", [hbar(d.map(r => isE(r) || isO(r) ? `<b>${nm(r)}</b>` : nm(r)), d.map(r => r[state.div]),
+      d.map(r => isE(r) ? C.hl : isO(r) ? C.ink2 : C.light), d.map(r => isE(r) || isO(r) ? `<b>${pct(r[state.div])}</b>` : pct(r[state.div])),
+      "%{customdata}<extra></extra>", {customdata: d.map(r => `${r.d}: ${r[state.div].toFixed(1)}% · ${r.n} votes`)})],
+      L({margin: {l: lm(d.map(nm)), r: 10, t: 2, b: 4}, yaxis: cat(), xaxis: Object.assign({}, ax0, {range: [0, 108]}), bargap: .28,
+        shapes: [{type: "line", x0: 50, x1: 50, yref: "paper", y0: 0, y1: 1, line: {color: C.muted, dash: "dot", width: 1}}]}), CFG);
+  },
+  funnel() {
+    const f = D.funnel, y = f.map(r => r[0]);
+    Plotly.react("c-funnel", [hbar(y, f.map(r => r[2]), [C.light, C.light, C.light, C.hl], f.map(r => "<b>" + fmt(r[2]) + "</b>"),
+      "%{customdata}<extra></extra>", {customdata: f.map(r => `${r[0]} (${r[1]}): ${fmt(r[2])}`)})],
+      L({margin: {l: lm(y), r: 10, t: 2, b: 2}, yaxis: cat(), xaxis: Object.assign({}, ax0, {type: "log", range: [1.5, Math.log10(f[0][2]) + .6]}), bargap: .25}), CFG);
+  },
+  topics() {
+    const t = D.topics.slice(0, +state.topics), n = small() ? 30 : 34, sh = s => s.length > n ? s.slice(0, n - 1).trim() + "…" : s;
+    document.getElementById("c-topics").style.height = (t.length * 20 + 8) + "px";
+    Plotly.react("c-topics", [hbar(t.map(r => sh(r[1])), t.map(r => r[2]), t.map(r => r[0].startsWith("3.70") ? C.group : C.energy), t.map(r => r[2]),
+      "%{customdata}<extra></extra>", {customdata: t.map(r => `${r[0]} ${r[1]}: ${r[2]} votes`)})],
+      L({margin: {l: lm(t.map(r => sh(r[1]))), r: 10, t: 2, b: 2}, yaxis: cat({tickfont: {size: 10.5, color: C.ink2}}), xaxis: Object.assign({}, ax0, {range: [0, Math.max(...t.map(r => r[2])) * 1.15]}), bargap: .25}), CFG);
   },
 };
 
-// vote explorer
+// ---------- vote explorer
 const pick = document.getElementById("pick"), q = document.getElementById("q");
-const short = s => s.length > 95 ? s.slice(0, 93) + "…" : s;
-function fill(filter = "") {
-  const f = filter.toLowerCase(), keep = D.votes.filter(v => !f || v.title.toLowerCase().includes(f) || v.date.toLowerCase().includes(f));
+const short = (s, n = 110) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+function fill(f = "") {
+  f = f.toLowerCase(); const keep = D.votes.filter(v => !f || v.title.toLowerCase().includes(f) || v.date.toLowerCase().includes(f));
   pick.innerHTML = keep.map(v => `<option value="${v.id}">${v.date} — ${short(v.title)}</option>`).join("") || "<option>No vote found</option>";
   if (keep.length) showVote(+pick.value);
 }
 function stack(id, rows, h) {
-  const tr = POS.map(([name, color], k) => ({type: "bar", orientation: "h", name, marker: {color},
+  document.getElementById(id).style.height = h + "px";
+  Plotly.react(id, POS.map(([name, color], k) => ({type: "bar", orientation: "h", name, marker: {color},
     y: rows.map(r => r.label), x: rows.map(r => r.c[k] / r.t * 100), customdata: rows.map(r => r.c[k]),
-    hovertemplate: `%{y}<br>${name}: %{customdata} (%{x:.0f}%)<extra></extra>`}));
-  Plotly.react(id, tr, base(h, {barmode: "stack", bargap: .22, xaxis: {range: [0, 100], ticksuffix: "%", gridcolor: "#EEF1F6", fixedrange: true},
-    yaxis: {autorange: "reversed", ticks: "", fixedrange: true}, margin: {l: lm(rows.map(r => r.label)), r: 10, t: 4, b: 24}}), CFG);
+    hovertemplate: `%{y} · ${name}: %{customdata} (%{x:.0f}%)<extra></extra>`})),
+    L({barmode: "stack", bargap: .25, margin: {l: lm(rows.map(r => r.label)), r: 6, t: 2, b: 20},
+      xaxis: {range: [0, 100], ticksuffix: "%", dtick: 25, gridcolor: C.grid, fixedrange: true, tickfont: {size: 9.5}}, yaxis: cat({tickfont: {size: 10.5, color: C.ink2}})}), CFG);
 }
 function showVote(id) {
   const v = D.votes.find(x => x.id === id); if (!v) return;
   const tot = v.for + v.against + v.abst, ok = v.result === "ADOPTED";
-  document.getElementById("vote").innerHTML = `<div class="vhead"><h3>${v.title}</h3>
-    <div class="tags"><span class="tag">${v.date}</span><span class="tag">${v.type}</span>
-      <span class="tag ${ok ? "ok" : "ko"}">${v.result || "—"}</span>
-      <a class="tag" href="https://howtheyvote.eu/votes/${v.id}" target="_blank" rel="noopener">See on HowTheyVote.eu ↗</a></div>
-    <div class="tally"><span style="width:${v.for / tot * 100}%;background:var(--for)"></span><span style="width:${v.against / tot * 100}%;background:var(--against)"></span><span style="width:${v.abst / tot * 100}%;background:var(--abst)"></span></div>
-    <div class="legend"><span><b>${v.for}</b> for</span><span><b>${v.against}</b> against</span><span><b>${v.abst}</b> abstentions</span><span>winning side <b>${pct(v.win)}</b></span></div>
-    <div class="compare"><div><span class="num">${pct(v.g_coh)}</span><span>of MEPs voted like most of their <b>group</b></span></div>
-      <div><span class="num grey">${pct(v.c_coh)}</span><span>of MEPs voted like most of their <b>country</b></span></div></div></div>`;
-  stack("c-vg", D.order.filter(g => v.groups[g]).map(g => ({label: D.glabel[g], c: v.groups[g], t: v.groups[g].reduce((a, b) => a + b, 0)})), 300);
+  document.getElementById("vsum").innerHTML = `
+    <div><div class="k">${v.date} · ${v.type}</div><div class="t" title="${v.title.replace(/"/g, "&quot;")}">${v.title}</div>
+      <div class="m"><span class="badge ${ok ? "ok" : "ko"}">${v.result || "—"}</span> ${v.for} for · ${v.against} against · ${v.abst} abst. ·
+      <a href="https://howtheyvote.eu/votes/${v.id}" target="_blank" rel="noopener">HowTheyVote ↗</a></div>
+      <div class="tally"><span style="width:${v.for / tot * 100}%;background:var(--for)"></span><span style="width:${v.against / tot * 100}%;background:var(--against)"></span><span style="width:${v.abst / tot * 100}%;background:var(--abst)"></span></div></div>
+    <div><div class="k">Winning side</div><div class="v">${pct(v.win)}</div><div class="m">50% = split</div></div>
+    <div><div class="k">Voted like group</div><div class="v" style="color:var(--group)">${pct(v.g_coh)}</div><div class="m">of MEPs</div></div>
+    <div><div class="k">Voted like country</div><div class="v" style="color:var(--country)">${pct(v.c_coh)}</div><div class="m">of MEPs</div></div>`;
+  stack("c-vg", D.order.filter(g => v.groups[g]).map(g => ({label: D.glabel[g], c: v.groups[g], t: v.groups[g].reduce((a, b) => a + b, 0)})), 250);
   const cs = Object.entries(v.countries).map(([k, c]) => ({label: k, c, t: c.reduce((a, b) => a + b, 0)})).sort((a, b) => b.c[0] / b.t - a.c[0] / a.t);
-  stack("c-vc", cs, 60 + cs.length * 19);
+  stack("c-vc", cs, 26 + cs.length * 13.5);
 }
 pick.addEventListener("change", () => showVote(+pick.value));
 q.addEventListener("input", () => fill(q.value));
-const divided = [...D.votes].sort((a, b) => a.win - b.win).slice(0, 5);
-document.getElementById("divided").innerHTML = "<span class='note' style='margin:4px 4px 0 0'>Most divided:</span>" +
-  divided.map(v => `<button data-id="${v.id}">${short(v.title).slice(0, 38)}… (${pct(v.win)})</button>`).join("");
-document.getElementById("divided").addEventListener("click", e => { const id = e.target.dataset.id; if (!id) return;
+const divided = [...D.votes].sort((a, b) => a.win - b.win).slice(0, 4);
+document.getElementById("divided").innerHTML = "Most divided: " + divided.map(v => `<a href="#" data-id="${v.id}">${short(v.title, 34)} (${pct(v.win)})</a>`).join("");
+document.getElementById("divided").addEventListener("click", e => { const id = e.target.dataset.id; if (!id) return; e.preventDefault();
   q.value = ""; fill(); pick.value = id; showVote(+id); });
 
-Object.values(draw).forEach(f => f());
-fill();
-const deforest = D.votes.find(v => v.id === 170398);
-if (deforest) { pick.value = deforest.id; showVote(deforest.id); }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Object.values(draw).forEach(f => f()); showVote(+pick.value); });
+function all() { Object.values(draw).forEach(f => f()); showVote(+pick.value); }
+fill(); pick.value = 170398; all();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
 let w = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - w) > 80) { w = window.innerWidth; Object.values(draw).forEach(f => f()); showVote(+pick.value); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - w) > 60) { w = window.innerWidth; all(); } });
 </script>
 </body>
 </html>
