@@ -54,8 +54,15 @@ fig, ax = plt.subplots(figsize=(7, 4.5))
 for code, col in COLOR.items():
     m = group.values == code                 # the MEPs of this group
     ax.scatter(P[m, 0], P[m, 1], s=11, color=col, alpha=.85, lw=0, label=LABEL[code])
-ax.set_xlabel(f"Main axis of disagreement ({ev[0]:.0f}% of differences)")
-ax.set_ylabel(f"Second axis ({ev[1]:.0f}%)")
+# Axis names come from the votes that weigh most on each axis:
+# left-right = for or against climate laws; top-bottom = with or against the usual majority (EPP, Renew, S&D)
+ax.set_xlabel(f"For or against climate laws  ({ev[0]:.0f}% of the differences)", labelpad=13, fontweight="bold")
+ax.set_ylabel(f"With or against the majority  ({ev[1]:.0f}%)", labelpad=13, fontweight="bold")
+END = dict(transform=ax.transAxes, fontsize=8, color="#5A6478")
+ax.text(0, -.02, "← for climate laws", ha="left", va="top", **END)
+ax.text(1, -.02, "against climate laws →", ha="right", va="top", **END)
+ax.text(-.02, 1, "with the majority →", ha="right", va="top", rotation=90, **END)
+ax.text(-.02, 0, "← against it", ha="right", va="bottom", rotation=90, **END)
 ax.set_xticks([]); ax.set_yticks([])         # the axis values have no unit: hide them
 ax.spines[["top", "right"]].set_visible(False)
 ax.legend(ncol=5, loc="lower center", bbox_to_anchor=(.5, 1.0), frameon=False, fontsize=8, markerscale=1.6)

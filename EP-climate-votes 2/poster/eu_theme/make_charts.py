@@ -46,9 +46,17 @@ fig, ax = plt.subplots(figsize=(130 * MM, 74 * MM))
 for code, col in GCOL.items():
     d = pca[pca.group_code == code]
     ax.scatter(d.PC1, d.PC2, s=11, color=col, alpha=.85, lw=0, label=GLAB[code])
-ax.set_xlabel("Main axis of disagreement (39% of differences)", fontsize=10)
-ax.set_ylabel("Second axis (18%)", fontsize=10)
+# Axis names come from the votes that weigh most on each axis (src/03_analysis.py loadings):
+# left-right = for or against climate laws; top-bottom = with or against the usual majority (EPP, Renew, S&D)
 ax.set_xticks([]); ax.set_yticks([])
+ax.set_xlabel("For or against climate laws  (39% of the differences)", fontsize=9.5, labelpad=13,
+              fontweight="bold", color=EU)
+ax.set_ylabel("With or against the majority  (18%)", fontsize=9.5, labelpad=13, fontweight="bold", color=EU)
+END = dict(transform=ax.transAxes, fontsize=8.5, color=MUTED)
+ax.text(0, -.02, "← for climate laws", ha="left", va="top", **END)
+ax.text(1, -.02, "against climate laws →", ha="right", va="top", **END)
+ax.text(-.02, 1, "with the majority →", ha="right", va="top", rotation=90, **END)
+ax.text(-.02, 0, "← against it", ha="right", va="bottom", rotation=90, **END)
 ax.spines[["left", "bottom"]].set_color(GREY)
 ax.legend(ncol=5, loc="lower center", bbox_to_anchor=(.5, 1.0), frameon=False, fontsize=8.5, handletextpad=.2,
           columnspacing=.9, markerscale=1.6)
