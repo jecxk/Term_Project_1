@@ -1,6 +1,7 @@
 """Interactive dashboard: "Party or country? How the European Parliament votes on climate and energy".
 
-Recomputes the vote analyses of notebooks/climate_analysis.ipynb (sections 2, 3, 4.1, 4.2 and 4.4) from the raw
+Recomputes the vote analyses of notebooks/climate_analysis.ipynb (sections 2, 3, 4.1, 4.2, 4.3 without the
+winning coalitions, and 4.4) from the raw
 HowTheyVote.eu export and writes one static web page (no server needed: it opens from a file or GitHub Pages).
 
 Run from the Term_project_1 root (takes about a minute, member_votes.csv has 18.4 million rows):
@@ -100,6 +101,32 @@ def group_unity(data):
 
 unity = group_unity(cmv).groupby("group_code", observed=True).mean() * 100
 unity_one = group_unity(cmv[cmv["vote_id"].isin(one_per_procedure["id"])]).groupby("group_code", observed=True).mean() * 100
+
+# ---------------------------------------------------------------- 4.3 which groups vote together? (no coalitions)
+MATRIX_ORDER = ["GUE_NGL", "GREEN_EFA", "SD", "RENEW", "EPP", "ECR", "PFE", "ESN"]     # left to right
+
+
+def group_positions(vote_ids):
+    """One row per vote, one column per group: the group's most common position (absences and NI left out)."""
+    d = member_votes[member_votes["vote_id"].isin(vote_ids) & (member_votes["position"] != "DID_NOT_VOTE")
+                     & (member_votes["group_code"] != "NI")]
+    counts = d.groupby(["vote_id", "group_code", "position"], observed=True).size().unstack(fill_value=0)
+    return counts.idxmax(axis=1).astype(str).unstack()
+
+
+pos_climate = group_positions(climate["id"])
+pos_other = group_positions(final_t10.loc[~final_t10["id"].isin(climate["id"]), "id"])
+
+
+def pair_matrix(pos):
+    return [[None if a == b else round(float((pos[a] == pos[b]).mean() * 100), 2) for b in MATRIX_ORDER]
+            for a in MATRIX_ORDER]
+
+
+matrix = {"climate": pair_matrix(pos_climate), "other": pair_matrix(pos_other)}
+epp_like = {g: [round(float((pos_climate["EPP"] == pos_climate[g]).mean() * 100), 2),
+                round(float((pos_other["EPP"] == pos_other[g]).mean() * 100), 2)]
+            for g in MATRIX_ORDER if g != "EPP"}
 
 # ---------------------------------------------------------------- 4.4 is climate more divisive?
 sizes = final_t10.set_index("id")[["count_for", "count_against"]]
@@ -209,6 +236,9 @@ assert len(climate) == 114 and len(final_t10) == 766 and len(votes) == 25962, "s
 assert len(agree) == 675 and int((agree["group"] > agree["country"]).sum()) == 674
 assert round(r["group"]) == 87 and round(r["country"]) == 60 and round(r["neither"]) == 59
 assert round(unity["GREEN_EFA"]) == 97 and round(unity["PFE"]) == 87 and round(unity["NI"]) == 62
+assert {g: [round(v) for v in x] for g, x in epp_like.items()} == {"GUE_NGL": [48, 49], "GREEN_EFA": [61, 78],
+       "SD": [78, 88], "RENEW": [88, 94], "ECR": [68, 69], "PFE": [51, 43], "ESN": [51, 22]}, "4.3 changed"
+assert round(matrix["climate"][6][7]) == 89 and len(pos_climate) == 114 and len(pos_other) == 652
 assert round(division.loc["Environment and energy", "all"]) == 78 and round(division.loc["All other topics", "all"]) == 82
 print(f"checks OK · PCA: {len(pca)} MEPs, axes {ev[0]:.0f}% / {ev[1]:.0f}% · cohesion group {avg_g:.0f}% country {avg_c:.0f}%")
 
@@ -242,6 +272,10 @@ DATA = {
     "glabel": GLABEL, "gcolor": GCOLOR, "gfull": GFULL, "order": ORDER,
     "n_meps_any": int(cmv["member_id"].nunique()), "n_proc": int(climate["procedure_reference"].nunique()),
     "url": PAGE_URL,
+    "matrix": matrix, "matrix_order": MATRIX_ORDER, "epp_like": epp_like, "n_climate_votes": len(pos_climate), "n_other_votes": len(pos_other),
+    "rows": {"votes": len(votes), "member_votes": len(member_votes), "members": len(members), "groups": len(groups),
+             "oeil_subject_votes": len(osv), "oeil_subjects": len(osubj),
+             "groups_required_for_majority": sum(1 for _ in open(RAW / "groups_required_for_majority.csv")) - 1},
 }
 
 html = (HERE / "template.html").read_text(encoding="utf-8")

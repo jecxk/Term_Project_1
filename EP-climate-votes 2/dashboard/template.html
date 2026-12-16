@@ -80,6 +80,17 @@
   .divided { font-size: 11.5px; color: var(--muted); margin: -2px 0 8px; }
   .divided a { margin-right: 10px; white-space: nowrap; }
 
+  .key i.dt { width: 9px; height: 9px; border-radius: 50%; }
+  .callout { font-size: 11.5px; color: var(--ink2); background: #F6F7F9; border-left: 3px solid var(--group); padding: 6px 9px; margin-top: 6px; }
+  .erd { overflow-x: auto; margin: 2px -4px 0; }
+  .erd svg { display: block; width: 100%; min-width: 680px; height: auto; font-family: "IBM Plex Sans", sans-serif; }
+  .hint { display: none; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .concl { border-top: 3px solid var(--group); }
+  .concl .big { font: 600 19px/1.25 "Source Serif 4", Georgia, serif; margin: 2px 0 8px; }
+  .concl ol { margin: 0; padding-left: 18px; font-size: 12px; color: var(--ink2); }
+  .concl li { margin: 0 0 6px; } .concl li b { color: var(--ink); }
+  .concl .take { margin: auto 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 600; font-size: 12.5px; color: var(--group); }
+
   /* ---------- notes ---------- */
   .notes { font-size: 12px; color: var(--ink2); }
   .notes h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin: 10px 0 4px; }
@@ -88,7 +99,7 @@
 
   /* ---------- responsive ---------- */
   @media (max-width: 1180px) {
-    .s3 { grid-column: span 6; } .s4, .s5 { grid-column: span 6; } .s7, .s8 { grid-column: span 12; }
+    .s3 { grid-column: span 6; } .s4 { grid-column: span 6; } .s5, .s7, .s8 { grid-column: span 12; }
   }
   @media (max-width: 760px) {
     .top .in { padding: 12px 14px 10px; gap: 4px 10px; }
@@ -98,6 +109,8 @@
     .wrap { padding: 8px 10px 20px; }
     .grid { gap: 8px; }
     .s3 { grid-column: span 6; } .s4, .s5, .s6, .s7, .s8 { grid-column: span 12; }
+    .s3:not(.kpi) { grid-column: span 12; }
+    .hint { display: block; }
     .kpi .val { font-size: 24px; } .kpi .spark { display: none; }
     .pick { grid-template-columns: 1fr; }
     .vsum { grid-template-columns: 1fr 1fr 1fr; } .vsum > div:first-child { grid-column: span 3; border-bottom: 1px solid var(--line); }
@@ -116,7 +129,7 @@
   <div class="period">Jul 2024 – Nov 2026<small>10th Parliament · HowTheyVote.eu</small></div>
 </div></div>
 <p class="lede">On climate and energy, MEPs vote with their <b>European political group</b>, not with their <b>country</b>.
-  Groups vote almost as one, and climate is only slightly more divisive than other topics.</p>
+  Groups vote almost as one and form two blocs, with the EPP in between; climate is only slightly more divisive than other topics.</p>
 
 <div class="wrap">
 <div class="grid">
@@ -158,19 +171,40 @@
   <div class="tile s4">
     <div class="th"><h2>2 · Group unity<span>Members taking the group's most common position</span></h2>
       <div class="ctl" data-k="unity"><button class="on" data-v="all">All votes</button><button data-v="one">1 per law</button></div></div>
-    <div id="c-unity" class="chart" style="height:250px"></div>
+    <div id="c-unity" class="chart" style="height:290px"></div>
     <div class="foot" id="unity-note"></div>
   </div>
+  <div class="tile s5">
+    <div class="th"><h2>3 · Who votes with whom<span>% of votes where two groups take the same position</span></h2>
+      <div class="ctl" data-k="mx"><button class="on" data-v="climate">Climate</button><button data-v="other">Other topics</button><button data-v="diff">Difference</button></div></div>
+    <div id="c-mx" class="chart" style="height:290px"></div>
+    <div class="foot" id="mx-note"></div>
+  </div>
+  <div class="tile s3">
+    <div class="th"><h2>Voting like the EPP<span>% of votes with the same position as the EPP</span></h2></div>
+    <div class="key"><span><i class="dt" style="background:var(--group)"></i>climate</span><span><i class="dt" style="background:var(--neither)"></i>other topics</span></div>
+    <div id="c-epp" class="chart" style="height:270px"></div>
+    <div class="foot">The EPP sits between the blocs: on climate it moves away from S&amp;D and the Greens, towards PfE and ESN.</div>
+  </div>
+
+  <!-- row 3b -->
   <div class="tile s4">
     <div class="th"><h2>Climate map<span>MEPs placed by how they voted (PCA)</span></h2></div>
     <div id="c-pca" class="chart" style="height:250px"></div>
     <div class="foot" id="pca-note"></div>
   </div>
   <div class="tile s4">
-    <div class="th"><h2>3 · Division by policy domain<span>Average size of the winning side · lower = more divided</span></h2>
+    <div class="th"><h2>4 · Division by policy domain<span>Average size of the winning side · lower = more divided</span></h2>
       <div class="ctl" data-k="div"><button class="on" data-v="all">All votes</button><button data-v="one">1 per law</button></div></div>
     <div id="c-div" class="chart" style="height:250px"></div>
     <div class="foot">Domains with ≥ 40 final votes since July 2024. 50% = split in half.</div>
+  </div>
+  <div class="tile s4">
+    <div class="th"><h2>What kind of votes?<span>The 114 final votes, by type</span></h2></div>
+    <div id="c-types" class="chart" style="height:170px"></div>
+    <div class="callout">One law can have several final votes (up to 5). In a <b>rejection</b> or an <b>objection</b>, voting FOR
+      means opposing the proposal, so we compare <b>who votes together</b>, not who is "for climate".</div>
+    <div class="foot" id="types-note"></div>
   </div>
 
   <!-- row 4 -->
@@ -202,6 +236,26 @@
         <li>Averages hide single votes: on rejecting the Soil Monitoring Law (Oct 2025) the EPP split 73–72.</li>
       </ul>
     </div>
+  </div>
+
+  <!-- row 6 -->
+  <div class="tile s8">
+    <div class="th"><h2>Data model<span>HowTheyVote.eu tables and how they are linked · PK = primary key, FK = foreign key</span></h2></div>
+    <div class="hint">Swipe sideways to see the whole diagram →</div>
+    <div class="erd"><svg id="erd" role="img" aria-label="Data model of the HowTheyVote tables"></svg></div>
+    <div class="foot">The analysis joins <b>member_votes</b> (one row per MEP per vote) to <b>votes</b> and to the OEIL topics that select the climate votes.
+      groups_required_for_majority is not used here.</div>
+  </div>
+  <div class="tile s4 concl">
+    <div class="th"><h2>Conclusion</h2></div>
+    <p class="big">On climate and energy, MEPs vote <b>by party, not by country</b>.</p>
+    <ol>
+      <li><b>Group, not country.</b> 87% agreement with group colleagues from other countries, 60% with compatriots from other groups, 59% with neither. True for 674 of 675 MEPs.</li>
+      <li><b>Groups vote as one.</b> 87% (PfE) to 97% (Greens/EFA) of members follow their group; non-attached 62%.</li>
+      <li><b>Two blocs, EPP in between.</b> Left and centre (The Left, Greens/EFA, S&amp;D, Renew) vs the right (ECR, PfE, ESN); the EPP votes with Renew 88%, S&amp;D 78%, ECR 68%.</li>
+      <li><b>Only slightly more divided.</b> Winning side 78% on climate vs 82% on other topics.</li>
+    </ol>
+    <p class="take">To predict how an MEP votes on climate, look at their political group, not their passport.</p>
   </div>
 </div>
 </div>
@@ -258,7 +312,7 @@ function spark(id, x, y, color, type = "line", ref = null) {
 }
 
 // ---------- charts
-const state = {gc: "all", unity: "all", div: "all", topics: "8"};
+const state = {gc: "all", unity: "all", div: "all", topics: "8", mx: "climate"};
 document.querySelectorAll(".ctl").forEach(c => c.addEventListener("click", e => { const v = e.target.dataset.v; if (!v) return;
   c.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === e.target)); state[c.dataset.k] = v; draw[c.dataset.k](); }));
 
@@ -324,6 +378,49 @@ const draw = {
       L({margin: {l: lm(d.map(nm)), r: 10, t: 2, b: 4}, yaxis: cat(), xaxis: Object.assign({}, ax0, {range: [0, 108]}), bargap: .28,
         shapes: [{type: "line", x0: 50, x1: 50, yref: "paper", y0: 0, y1: 1, line: {color: C.muted, dash: "dot", width: 1}}]}), CFG);
   },
+  mx() {
+    const o = D.matrix_order, lab = o.map(g => D.glabel[g]), mode = state.mx;
+    const z = o.map((a, i) => o.map((b, j) => i === j ? null : mode === "diff" ? D.matrix.climate[i][j] - D.matrix.other[i][j] : D.matrix[mode][i][j]));
+    const txt = z.map(r => r.map(v => v === null ? "" : mode === "diff" ? (v > 0 ? "+" : "") + v.toFixed(0) : v.toFixed(0)));
+    const hov = o.map((a, i) => o.map((b, j) => i === j ? "" : `<b>${D.glabel[a]} – ${D.glabel[b]}</b><br>climate ${D.matrix.climate[i][j].toFixed(0)}% · other topics ${D.matrix.other[i][j].toFixed(0)}%`));
+    const blues = [[0, "#F2F5FA"], [.45, "#9DB3D9"], [.75, "#3D69B3"], [1, "#12336E"]];
+    const div = [[0, "#C8641F"], [.5, "#F7F7F7"], [1, "#1F4E9C"]];
+    const tcol = z.map(r => r.map(v => v === null ? "rgba(0,0,0,0)" : mode === "diff" ? (Math.abs(v) > 14 ? "#fff" : C.ink) : (v >= 62 ? "#fff" : C.ink)));
+    const ann = [];
+    z.forEach((r, i) => r.forEach((v, j) => { if (v !== null) ann.push({x: lab[j], y: lab[i], text: txt[i][j], showarrow: false,
+      font: {size: small() ? 9.5 : 11, color: tcol[i][j], family: FONT}}); }));
+    Plotly.react("c-mx", [{type: "heatmap", x: lab, y: lab, z, customdata: hov, hovertemplate: "%{customdata}<extra></extra>", xgap: 2, ygap: 2,
+      colorscale: mode === "diff" ? div : blues, zmin: mode === "diff" ? -30 : 15, zmax: mode === "diff" ? 30 : 95, showscale: false}],
+      L({margin: {l: 70, r: 6, t: 4, b: 58}, annotations: ann,
+        xaxis: {fixedrange: true, tickangle: -40, tickfont: {size: 10.5}, showgrid: false, side: "bottom"},
+        yaxis: {fixedrange: true, autorange: "reversed", tickfont: {size: 10.5}, showgrid: false, ticks: "outside", ticklen: 4, tickcolor: "rgba(0,0,0,0)"},
+        shapes: [{type: "rect", xref: "paper", x0: 0, x1: 1, yref: "y", y0: 3.5, y1: 4.5, line: {color: "#E0A800", width: 2.5}}]}), CFG);
+    document.getElementById("mx-note").innerHTML = mode === "climate"
+      ? `${D.n_climate_votes} climate votes. Two blocs: left-centre (The Left → Renew) and right (ECR, PfE, ESN). The <b>EPP</b> (framed) sits in between.`
+      : mode === "other" ? `${D.n_other_votes} final votes on other topics, for comparison.`
+      : `Climate minus other topics, in points. Orange = less often together on climate; blue = more often.`;
+  },
+  epp() {
+    const e = D.epp_like, gs = Object.keys(e).sort((a, b) => e[b][0] - e[a][0]), y = gs.map(g => D.glabel[g]);
+    const seg = {x: [], y: []}; gs.forEach((g, i) => { seg.x.push(e[g][0], e[g][1], null); seg.y.push(y[i], y[i], null); });
+    const d = gs.map(g => e[g][0] - e[g][1]);
+    Plotly.react("c-epp", [
+      {type: "scatter", mode: "lines", x: seg.x, y: seg.y, line: {color: "#D5DAE1", width: 3}, hoverinfo: "skip"},
+      {type: "scatter", mode: "markers", x: gs.map(g => e[g][1]), y, marker: {color: C.neither, size: 10}, hovertemplate: "%{y}, other topics: %{x:.0f}%<extra></extra>"},
+      {type: "scatter", mode: "markers", x: gs.map(g => e[g][0]), y, marker: {color: C.group, size: 10},
+       hovertemplate: "%{y}, climate: %{x:.0f}%<extra></extra>"}],
+      L({margin: {l: 70, r: 40, t: 18, b: 24},
+        annotations: [{xref: "paper", yref: "paper", x: 1, y: 1, xanchor: "left", yanchor: "bottom", xshift: 8, text: "diff.", showarrow: false, font: {size: 9.5, color: C.muted}}]
+          .concat(gs.map((g, i) => { const r = Math.round(d[i]); return {xref: "paper", x: 1, xanchor: "left", xshift: 8, y: y[i], showarrow: false,
+            text: `<b>${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r)}</b>`, font: {size: 11, color: r > 0 ? C.group : r < 0 ? C.country : C.muted}}; })), yaxis: cat(), xaxis: {range: [15, 100], ticksuffix: "%", dtick: 20, gridcolor: C.grid, fixedrange: true, zeroline: false, tickfont: {size: 10}}}), CFG);
+  },
+  types() {
+    const t = Object.entries(D.types).sort((a, b) => b[1] - a[1]), tot = t.reduce((a, b) => a + b[1], 0);
+    Plotly.react("c-types", [hbar(t.map(r => r[0]), t.map(r => r[1]), t.map(r => r[0] === "Vote on a text" ? C.group : r[0].startsWith(("Rej")) || r[0].startsWith("Obj") ? C.country : C.light),
+      t.map(r => `<b>${r[1]}</b>  ${pct(r[1] / tot * 100)}`), "%{y}: %{x} votes<extra></extra>")],
+      L({margin: {l: lm(t.map(r => r[0])), r: 10, t: 2, b: 2}, yaxis: cat(), xaxis: Object.assign({}, ax0, {range: [0, t[0][1] * 1.35]}), bargap: .3}), CFG);
+    document.getElementById("types-note").textContent = `${tot} votes on ${D.n_proc} laws · "1 per law" keeps ${D.gc.n_one} votes on a text.`;
+  },
   funnel() {
     const f = D.funnel, y = f.map(r => r[0]);
     Plotly.react("c-funnel", [hbar(y, f.map(r => r[2]), [C.light, C.light, C.light, C.hl], f.map(r => "<b>" + fmt(r[2]) + "</b>"),
@@ -376,6 +473,53 @@ const divided = [...D.votes].sort((a, b) => a.win - b.win).slice(0, 4);
 document.getElementById("divided").innerHTML = "Most divided: " + divided.map(v => `<a href="#" data-id="${v.id}">${short(v.title, 34)} (${pct(v.win)})</a>`).join("");
 document.getElementById("divided").addEventListener("click", e => { const id = e.target.dataset.id; if (!id) return; e.preventDefault();
   q.value = ""; fill(); pick.value = id; showVote(+id); });
+
+// ---------- data model diagram
+function erd() {
+  const R = D.rows, n = k => R[k] >= 1e6 ? (R[k] / 1e6).toFixed(1) + " M rows" : fmt(R[k]) + " rows";
+  const T = {
+    members: {x: 10, y: 14, f: [["id", "PK"], ["first_name"], ["last_name"], ["country_code"]]},
+    groups: {x: 10, y: 186, f: [["code", "PK"], ["label"], ["short_label"]]},
+    member_votes: {x: 262, y: 54, main: true, f: [["vote_id", "FK"], ["member_id", "FK"], ["group_code", "FK"], ["country_code"], ["position"]]},
+    votes: {x: 514, y: 14, main: true, f: [["id", "PK"], ["timestamp"], ["display_title"], ["is_main"], ["procedure_reference"], ["result"], ["count_for / _against"]]},
+    groups_required_for_majority: {x: 514, y: 252, unused: true, f: [["vote_id", "FK"], ["group_codes"]]},
+    oeil_subject_votes: {x: 766, y: 14, f: [["vote_id", "FK"], ["oeil_subject_code", "FK"]]},
+    oeil_subjects: {x: 766, y: 150, f: [["code", "PK"], ["label"]]},
+  };
+  const W = 196, H0 = 26, RH = 19;
+  let out = "", lines = "";
+  const fy = (t, f) => T[t].y + H0 + T[t].f.findIndex(r => r[0] === f) * RH + RH / 2;
+  for (const [k, t] of Object.entries(T)) {
+    const h = H0 + t.f.length * RH + 20, head = t.main ? "#1F4E9C" : t.unused ? "#AEB5C0" : "#3C4652";
+    out += `<g><rect x="${t.x}" y="${t.y}" width="${W}" height="${h}" rx="4" fill="#fff" stroke="${t.main ? "#1F4E9C" : "#D5DAE1"}" stroke-width="${t.main ? 1.5 : 1}"/>`
+      + `<path d="M${t.x} ${t.y + 4}a4 4 0 0 1 4-4h${W - 8}a4 4 0 0 1 4 4v${H0 - 4}h-${W}z" fill="${head}"/>`
+      + `<text x="${t.x + 10}" y="${t.y + 17}" fill="#fff" font-size="${k.length > 22 ? 10.5 : 12}" font-weight="600">${k}</text>`;
+    t.f.forEach(([f, key], i) => { const y = t.y + H0 + i * RH;
+      if (i) out += `<line x1="${t.x + 8}" x2="${t.x + W - 8}" y1="${y}" y2="${y}" stroke="#EEF0F3"/>`;
+      out += `<text x="${t.x + 10}" y="${y + 13.5}" font-size="11.5" fill="#1D232B" ${key === "PK" ? 'font-weight="600"' : ""}>${f}</text>`;
+      if (key) out += `<rect x="${t.x + W - 34}" y="${y + 3.5}" width="25" height="13" rx="2" fill="${key === "PK" ? "#FFF3CC" : "#E6ECF6"}"/>`
+        + `<text x="${t.x + W - 21.5}" y="${y + 13.5}" font-size="9" font-weight="600" text-anchor="middle" fill="${key === "PK" ? "#8A6500" : "#1F4E9C"}">${key}</text>`; });
+    out += `<text x="${t.x + 10}" y="${t.y + h - 6}" font-size="10" fill="#6B7480">${n(k)}${t.unused ? " · not used" : ""}</text></g>`;
+  }
+  const link = (a, fa, b, fb) => { const ya = fy(a, fa), yb = fy(b, fb), A = T[a], B = T[b];
+    const [x1, x2] = A.x < B.x ? [A.x + W, B.x] : [A.x, B.x + W], m = (x1 + x2) / 2;
+    lines += `<path d="M${x1} ${ya}C${m} ${ya} ${m} ${yb} ${x2} ${yb}" fill="none" stroke="#9AA2AD" stroke-width="1.3"/>`
+      + `<circle cx="${x1}" cy="${ya}" r="2.6" fill="#9AA2AD"/><circle cx="${x2}" cy="${yb}" r="2.6" fill="#9AA2AD"/>`; };
+  const side = (a, fa, b, fb, x) => { const ya = fy(a, fa), yb = fy(b, fb), A = T[a];
+    const xe = x > A.x ? A.x + W : A.x;
+    lines += `<path d="M${xe} ${ya}H${x}V${yb}H${xe}" fill="none" stroke="#9AA2AD" stroke-width="1.3"/>`
+      + `<circle cx="${xe}" cy="${ya}" r="2.6" fill="#9AA2AD"/><circle cx="${xe}" cy="${yb}" r="2.6" fill="#9AA2AD"/>`; };
+  link("member_votes", "member_id", "members", "id");
+  link("member_votes", "group_code", "groups", "code");
+  link("member_votes", "vote_id", "votes", "id");
+  link("oeil_subject_votes", "vote_id", "votes", "id");
+  side("oeil_subject_votes", "oeil_subject_code", "oeil_subjects", "code", 766 + W + 14);
+  side("groups_required_for_majority", "vote_id", "votes", "id", 514 - 16);
+  const svg = document.getElementById("erd");
+  svg.setAttribute("viewBox", "0 0 980 344");
+  svg.innerHTML = lines + out;
+}
+erd();
 
 function all() { Object.values(draw).forEach(f => f()); showVote(+pick.value); }
 fill(); pick.value = 170398; all();
