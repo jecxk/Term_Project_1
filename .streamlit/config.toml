@@ -1,10 +1,15 @@
 [theme]
 base = "dark"
-primaryColor = "#FFCC00"
-backgroundColor = "#0A0F1E"
-secondaryBackgroundColor = "#141B2E"
-textColor = "#E8ECF5"
+primaryColor = "#6FA0E8"
+backgroundColor = "#14171C"
+secondaryBackgroundColor = "#1B1F25"
+textColor = "#E6E8EB"
 font = "sans serif"
+baseFontSize = 17
+headingFontWeights = 600
+baseRadius = "small"
+borderColor = "#2E333B"
+showWidgetBorder = true
 
 [server]
 headless = true

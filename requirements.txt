@@ -8,3 +8,4 @@ pyarrow==26.0.1
 scikit-learn==1.10.0
 seaborn==0.13.2
 streamlit==1.68.0
+segno==1.6.6

@@ -30,6 +30,18 @@ The processed data the app needs is in `data/`, so the demo runs without the raw
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/streamlit run app.py          # http://localhost:8501
 ```
+The app has 3 tabs: **Take the quiz** (quick 10 or full 25 questions, party-vs-country result),
+**What we found** (the 4 findings of the poster) and **Scan & share** (a large QR code).
+
+### Online demo and QR code for the poster session
+1. Deploy on [Streamlit Community Cloud](https://share.streamlit.io): *Create app* → repository `jecxk/Term_Project_1`,
+   branch `main`, file `app.py`, custom URL `votematch-eu` → <https://votematch-eu.streamlit.app>.
+2. In the app settings → *Secrets*, add `DEMO_URL = "https://votematch-eu.streamlit.app"` (the in-app QR code uses it).
+3. Printable QR code for the poster: `poster/qr_demo.svg` / `poster/qr_demo.png`. If you choose another URL:
+   `.venv/bin/python src/qr.py https://<your-url>.streamlit.app`.
+
+Without internet, run the app on a laptop: the QR code then points to the laptop's Wi-Fi address
+(phones must be on the same Wi-Fi network).
 
 ## Reproduce the whole pipeline (≈ 10 s)
 1. Download `export.zip` (HowTheyVote.eu export of 12 Dec 2026, ODbL) from
@@ -56,9 +68,11 @@ src/
   07_domains.py         RQ1/RQ2: party vs country and winning coalitions by domain (F10–F13)
   08_data_model.py      F0 data model (entity-relationship schema)
   match.py              matching engine (app + validation)
+  findings.py           key numbers of the final notebook shown in the app's "What we found" tab
+  qr.py                 QR code (in-app card + poster/qr_demo.png/.svg)
 data/                   processed data (raw/ is ignored)
 figures/                F0–F13
-poster/                 A0 poster: poster.html (source), poster_A0.pdf, poster.png
+poster/                 A0 poster: poster.html (source), poster_A0.pdf, poster.png; qr_demo.svg/.png (demo QR)
 docs/                   DATA_ANALYSIS_REPORT.pdf (main report: data model, analysis, RQ answers), DATA_AND_FINDINGS.md, PROJECT_SUMMARY.pdf (simple explanation), PIPELINE_EN.md (detailed method),
                         FINAL_CHECK.md (demo prep), PROMPTS.md, poster_text.md, research plan
 ```

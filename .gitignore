@@ -17,3 +17,8 @@ references/
 
 # Vietnamese working documents (kept locally, not on GitHub)
 tai_lieu_tieng_viet/
+
+# Final group folder: raw export (825 MB, download it as for data/raw) — its .venv is covered above
+EP-climate-votes 2/data/raw/
+# Bilingual EN/VI working summary: Vietnamese documents stay local
+EP-climate-votes 2/docs/PROJECT_SUMMARY_EN_VI.*
