@@ -59,7 +59,7 @@ M = [[None, 83, 69, 61, 48, 32, 23, 22], [83, None, 80, 73, 61, 35, 21, 21], [69
      [61, 73, 89, None, 88, 61, 44, 42], [48, 61, 78, 88, None, 68, 51, 51], [32, 35, 53, 61, 68, None, 75, 72],
      [23, 21, 36, 44, 51, 75, None, 89], [22, 21, 34, 42, 51, 72, 89, None]]
 cmap = matplotlib.colors.LinearSegmentedColormap.from_list("eu", ["#EEF2FB", "#7F9BD8", EU, NAVY])
-fig, ax = plt.subplots(figsize=(122 * MM, 90 * MM))
+fig, ax = plt.subplots(figsize=(80 * MM, 72 * MM))
 A = pd.DataFrame(M, dtype=float).values
 # cells drawn as vector rectangles (not a raster image) so they stay sharp when printed at A0
 norm = matplotlib.colors.Normalize(vmin=15, vmax=95)
@@ -73,15 +73,15 @@ for i in range(8):
         if i == j:
             ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, color="white"))
         else:
-            ax.text(j, i, int(A[i, j]), ha="center", va="center", fontsize=10.5,
+            ax.text(j, i, int(A[i, j]), ha="center", va="center", fontsize=9,
                     color="white" if A[i, j] >= 55 else INK, fontweight="bold" if A[i, j] >= 85 else "normal")
-ax.set_xticks(range(8), GROUPS, rotation=40, ha="right", fontsize=9.5)
-ax.set_yticks(range(8), GROUPS, fontsize=9.5)
+ax.set_xticks(range(8), GROUPS, rotation=45, ha="right", rotation_mode="anchor", fontsize=8.5)
+ax.set_yticks(range(8), GROUPS, fontsize=8.5)
 ax.tick_params(length=0)
 for s in ax.spines.values():
     s.set_visible(False)
 # frame the EPP row
-ax.add_patch(plt.Rectangle((-.5, 3.5), 8, 1, fill=False, ec=GOLD, lw=2.6))
+ax.add_patch(plt.Rectangle((-.5, 3.5), 8, 1, fill=False, ec=GOLD, lw=2.2, clip_on=False))
 save(fig, "c3_heatmap")
 
 # 4 – winning coalitions
@@ -127,32 +127,32 @@ with plt.rc_context({"svg.fonttype": "path", "font.family": ["Helvetica Neue"]})
 # 5 – group unity (notebook 4.2, all 114 votes)
 unity = [("Greens/EFA", 96.79), ("S&D", 95.32), ("EPP", 93.27), ("ESN", 93.16), ("Renew", 91.77), ("The Left", 89.63),
          ("ECR", 88.72), ("PfE", 86.53), ("Non-attached", 62.11)]
-fig, ax = plt.subplots(figsize=(122 * MM, 62 * MM))
+fig, ax = plt.subplots(figsize=(80 * MM, 64 * MM))
 lab, val = [u[0] for u in unity], [u[1] for u in unity]
 ax.barh(lab, val, height=.68, color=[EU] * 8 + [GREY])
 for i, v in enumerate(val):
-    ax.text(v + 1.2, i, f"{round(v)}%", va="center", fontsize=11.5, fontweight="bold", color=EU if i < 8 else MUTED)
-ax.invert_yaxis(); ax.set_xlim(0, 108); ax.set_xticks([])
-ax.spines[["bottom"]].set_visible(False); ax.tick_params(axis="y", length=0, labelsize=10)
+    ax.text(v + 1.2, i, f"{round(v)}%", va="center", fontsize=10, fontweight="bold", color=EU if i < 8 else MUTED)
+ax.invert_yaxis(); ax.set_xlim(0, 112); ax.set_xticks([])
+ax.spines[["bottom"]].set_visible(False); ax.tick_params(axis="y", length=0, labelsize=9)
 ax.get_yticklabels()[-1].set_color(MUTED)
 save(fig, "c5_unity")
 
 # 6 – division by policy domain (notebook 4.4): average size of the winning side, lower = more divided
 div = [("Agriculture", 76.78), ("Environment & energy", 78.49), ("EU institutions", 79.36), ("Industry", 81.74),
-       ("EU budget", 82.02), ("All other topics", 82.19), ("Employment", 83.28), ("Information & communication", 83.38),
-       ("Trade", 84.95), ("Relations with other countries", 85.10), ("Foreign & security policy", 87.76)]
-fig, ax = plt.subplots(figsize=(122 * MM, 66 * MM))
+       ("EU budget", 82.02), ("All other topics", 82.19), ("Employment", 83.28), ("Information & comm.", 83.38),
+       ("Trade", 84.95), ("Other countries", 85.10), ("Foreign & security", 87.76)]
+fig, ax = plt.subplots(figsize=(80 * MM, 64 * MM))
 lab, val = [d[0] for d in div], [d[1] for d in div]
 col = [EU if l.startswith("Environment") else MUTED if l.startswith("All other") else GREY for l in lab]
 ax.barh(lab, val, height=.68, color=col)
 for i, v in enumerate(val):
     hl = lab[i].startswith(("Environment", "All other"))
-    ax.text(v + 1.2, i, f"{round(v)}%", va="center", fontsize=11 if hl else 10, fontweight="bold" if hl else "normal",
+    ax.text(v + 1.5, i, f"{round(v)}%", va="center", fontsize=9.5 if hl else 8.5, fontweight="bold" if hl else "normal",
             color=EU if lab[i].startswith("Environment") else INK)
 ax.axvline(50, color=MUTED, lw=.8, ls=(0, (2, 2)))
-ax.text(50, -0.95, "50% = split in half", ha="center", va="bottom", fontsize=8.5, color=MUTED)
-ax.invert_yaxis(); ax.set_xlim(0, 100); ax.set_xticks([])
-ax.spines[["bottom"]].set_visible(False); ax.tick_params(axis="y", length=0, labelsize=10)
+ax.text(50, -0.95, "50% = split in half", ha="center", va="bottom", fontsize=7.5, color=MUTED)
+ax.invert_yaxis(); ax.set_xlim(0, 106); ax.set_xticks([])
+ax.spines[["bottom"]].set_visible(False); ax.tick_params(axis="y", length=0, labelsize=8.5)
 for t in ax.get_yticklabels():
     if t.get_text().startswith(("Environment", "All other")):
         t.set_fontweight("bold")

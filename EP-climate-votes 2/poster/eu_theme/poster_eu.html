@@ -86,6 +86,13 @@
   .unity { min-height: 26.95mm; }   /* same height as on the Canva poster */
   .sec .n { min-width: 11.2mm; text-align: center; }
   .row .sec h3 { font-size: 14.6pt; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; }
+  .row3 .sec { margin-top: 3mm; margin-bottom: 2mm; }
+  .row3 .sec h3 { font-size: 12.6pt; }
+  .row3 .sec .n { min-width: 8mm; font-size: 11pt; padding: .3mm 1.8mm; }
+  .row3 .lead { font-size: 8.8pt; line-height: 1.3; }
+  .row3 img.chart { height: 59mm; width: auto; max-width: 100%; margin: 0 auto; }
+  .row3 .small { font-size: 8.5pt; line-height: 1.32; margin-top: 1.2mm; }
   .div4 { position: relative; overflow: hidden; background: var(--card); border-radius: 3.5mm; padding: 3.5mm 5mm; display: flex; gap: 5mm;
           align-items: center; border-left: 1.6mm solid var(--gold); }
   .div4 .lbl { font-size: 8.6pt; font-weight: 800; color: var(--eu); letter-spacing: 1px; font-family: "Montserrat"; }
@@ -176,6 +183,7 @@
       <ol>
         <li>Do MEPs vote more like their group or their country?</li>
         <li>How united is each political group?</li>
+        <li>Which groups vote together?</li>
         <li>Is climate more divisive than other policy domains?</li>
       </ol>
     </div>
@@ -213,24 +221,27 @@
     </div>
   </div>
 
-  <div class="row">
+  <div class="row3">
     <div>
-      <div class="sec"><span class="n">2</span><h3>Every group votes almost as one</h3>
-        <span class="icons"><svg class="ico"><use href="#i-people"/></svg><svg class="ico"><use href="#i-star"/></svg></span></div>
-      <p class="lead">Share of a group's members who take the group's most common position on a vote (average of 114 votes):</p>
+      <div class="sec"><span class="n">2</span><h3>Every group votes as one</h3></div>
+      <p class="lead">Members voting with their group's majority (114 votes):</p>
       <img class="chart" src="charts/c5_unity.svg">
-      <p class="small" style="margin-top:1.5mm">100% = everyone votes the same way. Each group behaves almost like a
-        <b>single voter</b>; MEPs with no group reach only 62%. Even so, a group can split on one vote: on rejecting the
-        Soil Monitoring Law (Oct 2025), the EPP voted 73 for, 72 against.</p>
+      <p class="small">Each group behaves almost like a <b>single voter</b>; MEPs with no group reach only 62%.
+        Groups can still split: on rejecting the Soil Monitoring Law (Oct 2025) the EPP voted 73–72.</p>
     </div>
     <div>
-      <div class="sec"><span class="n">3</span><h3>Climate is only slightly more divided</h3>
-        <span class="icons"><svg class="ico"><use href="#i-scale"/></svg><svg class="ico"><use href="#i-ballot"/></svg></span></div>
-      <p class="lead">Average size of the winning side, by policy domain (lower = more divided):</p>
+      <div class="sec"><span class="n">3</span><h3>Two blocs, EPP between</h3></div>
+      <p class="lead">% of climate votes where two groups vote the same way:</p>
+      <img class="chart" src="charts/c3_heatmap.svg">
+      <p class="small">Left and centre (The Left, Greens/EFA, S&amp;D, Renew) vs the right (ECR, PfE, ESN).
+        The <b>EPP</b> (gold row) votes with Renew 88%, S&amp;D 78%, ECR 68%: it tips the majority.</p>
+    </div>
+    <div>
+      <div class="sec"><span class="n">4</span><h3>Climate: a bit more divided</h3></div>
+      <p class="lead">Size of the winning side by domain (lower = more divided):</p>
       <img class="chart" src="charts/c6_division.svg">
-      <p class="small" style="margin-top:1.5mm">Winning side = votes of the winning camp ÷ votes for and against.
-        On climate it gets <b>78%</b> of the votes vs <b>82%</b> on other topics; only agriculture is more divided.
-        Counting each law once, the gap shrinks to 2 points.</p>
+      <p class="small">Winning camp ÷ votes for and against. Climate <b>78%</b> vs <b>82%</b> on other topics;
+        only agriculture is lower. Counting each law once, the gap shrinks to 2 points.</p>
     </div>
   </div>
 
@@ -241,7 +252,7 @@
         <h2><svg class="ico"><use href="#i-star"/></svg>Conclusion</h2>
         <p>On climate and energy, the European Parliament votes <b>by party, not by country</b>. MEPs side with group
           colleagues from other countries on 87% of votes, but with compatriots from other groups on only 60%, barely
-          more than with strangers (59%). Every group votes almost as one, and climate is only slightly more divisive than other topics.</p>
+          more than with strangers (59%). Groups vote almost as one and form two blocs, left-centre and right, with the EPP in between. Climate is only slightly more divisive than other topics.</p>
         <p class="take">To predict how an MEP votes on climate, look at their political group, not their passport.</p>
       </div>
     </div>
