@@ -207,120 +207,6 @@ function drawDivision() {
     return hbar({ label: esc(short[d.name] || d.name), value: d.won, color: cl ? "#0b2e8a" : ot ? "#5c6170" : "#c8ccd6", text: pct(d.won), bold: cl || ot, tipHtml: `<b>${esc(d.name)}</b><br>${d.votes} final votes · ${pct(d.won, 1)} on the winning side` });
   }).join("") + `</div><div class="note">Bars start at 0. The differences are small: 77% to 88%.</div>`;
 }
-/* ================================================================ HOW WE WORKED */
-const FLOW = [
-  ["❓", "Question & scope", "Problem statement, 4 sub-questions, what is in and out of scope.", "Keyhan · all", "README.md"],
-  ["🗂️", "Understand the data", "7 CSV tables: what one row means, keys, joins. ER schema.", "Bach", "data_schema_ER.png"],
-  ["🔎", "Select", "Final votes · current Parliament · topic 3.70 / 3.60 → 114 votes.", "Ali", "climate"],
-  ["🔢", "Encode", "FOR +1, ABSTENTION 0, AGAINST −1, absence left empty.", "Ali", "cmv"],
-  ["📈", "Analyse", "4.1 group vs country + PCA map · 4.2 unity · 4.3 heatmap · 4.4 division.", "Ali · Bach (PCA)", "figures/*.png"],
-  ["🖼️", "Check & share", "Re-run with one vote per law; poster, this dashboard, presentation.", "Bach · Keyhan · all", "poster + demo"],
-];
-const PEOPLE = [
-  ["A", "Ali", "Analysis lead", "#0b2e8a", ["Analysis notebook: selection, encoding, the four analyses and their charts", "Methodology tables", "Consistency check notebook ↔ poster"]],
-  ["K", "Keyhan", "Research & storytelling", "#0b2e8a", ["Project idea and topic choice (climate & energy)", "Problem statement and sub-questions", "Background on the EP and its groups; presentation script"]],
-  ["B", "Bach", "Data model & design", "#0b2e8a", ["Data model and schema of the HowTheyVote tables", "Data analysis report; MEP map (PCA) script", "Poster design and layout"]],
-];
-const CODE = [
-  ["Select", `# A climate vote = at least one topic code starting with 3.70 or 3.60
-is_climate = oeil_subject_votes["oeil_subject_code"].str.startswith(("3.70", "3.60"))
-climate_ids = oeil_subject_votes.loc[is_climate, "vote_id"].unique()
-
-final_t10 = votes[votes["is_main"] & (votes["timestamp"] >= "2024-07-16")]
-climate = final_t10[final_t10["id"].isin(climate_ids)]
-print(len(final_t10), len(climate))      # 766 114`,
-  "Three filters: final votes only (<code>is_main</code>), the current Parliament, and the official OEIL topic codes. Codes are read as text, otherwise “3.70” becomes 3.7."],
-  ["Encode", `cmv = member_votes[member_votes["vote_id"].isin(climate["id"])].copy()
-
-# FOR = +1, ABSTENTION = 0, AGAINST = -1, DID_NOT_VOTE -> NaN (left out)
-cmv["value"] = cmv["position"].map({"FOR": 1, "ABSTENTION": 0, "AGAINST": -1}).astype(float)
-
-cmv["member_id"].nunique()               # 744 MEPs
-cmv["value"].isna().mean()               # 11.9 % absences`,
-  "Numbers make “same position” a simple equality test and feed the PCA map. An absence is not an opinion, so it stays empty."],
-  ["Group vs country", `def agreement(data):
-    d = data.dropna(subset=["value"]).copy()
-    def count(*cols):                      # MEPs per (vote, cols)
-        return d.groupby(["vote_id", *cols], observed=True)["member_id"].transform("size")
-
-    voted = {"group": count("group_code"), "country": count("country_code"),
-             "both": count("group_code", "country_code"), "all": count()}
-    same  = {"group": count("group_code", "value"), "country": count("country_code", "value"),
-             "both": count("group_code", "country_code", "value"), "all": count("value")}
-    share = lambda f: f(same) / f(voted).replace(0, np.nan)
-
-    d["group, other country"] = share(lambda n: n["group"] - n["both"])
-    d["country, other group"] = share(lambda n: n["country"] - n["both"])
-    d["baseline"] = share(lambda n: n["all"] - n["group"] - n["country"] + n["both"])
-    return d[d["group_code"] != "NI"].groupby("member_id")[d.columns[-3:]].mean()`,
-  "Counting by subtraction avoids comparing each pair of MEPs (744² × 114). Result: 87% / 60% / 59%."],
-  ["PCA map", `table = cmv.pivot_table(index="member_id", columns="vote_id", values="value")
-table = table[table.notna().sum(axis=1) > table.shape[1] / 2]   # 705 MEPs x 114 votes
-X = table.fillna(0).values
-
-Xc = X - X.mean(axis=0)                     # centre each vote
-U, S, Vt = np.linalg.svd(Xc, full_matrices=False)
-P = Xc @ Vt[:2].T                           # 2 coordinates per MEP
-ev = S**2 / (S**2).sum() * 100              # 39% and 18% of the differences`,
-  "PCA with plain NumPy: positions come only from the votes; the group colours are added afterwards."],
-  ["Unity", `def group_unity(data):
-    d = data.dropna(subset=["value"])
-    counts = (d.groupby(["group_code", "vote_id", "value"], observed=True)
-                .size().unstack(fill_value=0))        # FOR / AGAINST / ABST per group & vote
-    return counts.max(axis=1) / counts.sum(axis=1)    # biggest camp / all who voted
-
-unity = group_unity(cmv).groupby("group_code").mean()  # Greens 97% ... PfE 87%`,
-  "One number per group and vote, then an average. Non-attached MEPs are kept only as a comparison (62%)."],
-  ["Who with whom", `counts = (d.groupby(["vote_id", "group_code", "position"], observed=True)
-            .size().unstack(fill_value=0))
-positions = counts.idxmax(axis=1).unstack()            # one position per group per vote
-
-order = ["GUE_NGL", "GREEN_EFA", "SD", "RENEW", "EPP", "ECR", "PFE", "ESN"]
-same = [[(positions[a] == positions[b]).mean() * 100 for b in order] for a in order]
-
-(pos_climate["EPP"] == pos_climate["ESN"]).mean()      # 0.51  (other topics: 0.22)`,
-  "Each group's majority position, then the share of votes where two groups match: the heatmap."],
-  ["Division", `sizes = final_t10.set_index("id")[["count_for", "count_against"]]
-winners, losers = sizes.max(axis=1), sizes.min(axis=1)
-
-def division_stats(ids):
-    m = sizes.index.isin(ids)
-    return winners[m].sum() / (winners[m].sum() + losers[m].sum()) * 100
-
-division_stats(climate["id"])        # 78.6 %
-division_stats(other_votes)          # 82.2 %`,
-  "Totals over all votes of a domain, so big votes weigh by the number of MEPs. Domains come from OEIL codes (3.10 agriculture, 6.10 foreign policy…)."],
-];
-CODE.splice(0, CODE.length, ...CODE.filter(([n]) => ["Select", "Encode", "Group vs country", "Unity"].includes(n)));
-function highlight(src) {
-  const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(def|return|for|in|if|else|import|as|from|lambda|and|or|not|None|True|False)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][A-Za-z0-9_]*)(?=\()/g;
-  let out = "", last = 0, m;
-  while ((m = re.exec(src))) {
-    out += esc(src.slice(last, m.index));
-    const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : m[4] ? "n" : "f";
-    out += `<span class="tk-${cls}">${esc(m[0])}</span>`;
-    last = re.lastIndex;
-  }
-  return out + esc(src.slice(last));
-}
-let codeIdx = 0;
-function drawCode() {
-  $("#code-tabs").innerHTML = CODE.map(([n], i) => `<button class="${i === codeIdx ? "on" : ""}" data-i="${i}">${i + 1}. ${n}</button>`).join("");
-  $("#code-pre").innerHTML = highlight(CODE[codeIdx][1]);
-  $("#code-why").innerHTML = "<b>Why:</b> " + CODE[codeIdx][2];
-  $("#code-file").textContent = `climate_analysis.ipynb · ${CODE[codeIdx][0]}`;
-}
-function drawWork() {
-  $("#flow").innerHTML = FLOW.map(([ic, t, p, who], i) => `<div class="fstep"><div class="k">0${i + 1}</div><h4>${t}</h4><p>${p}</p><div class="who">${who}</div></div>`).join("");
-  $("#people").innerHTML = PEOPLE.map(([l, n, r, c, items]) => `<div class="person"><div class="top"><div class="avatar" style="background:${c}">${l}</div><div><h4>${n}</h4><div class="role">${r}</div></div></div><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("");
-  drawCode();
-  $("#code-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { codeIdx = +b.dataset.i; drawCode(); } });
-  $("#copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(CODE[codeIdx][1]); $("#copy").textContent = "Copied ✓"; } catch { $("#copy").textContent = "Select & copy"; }
-    setTimeout(() => ($("#copy").textContent = "Copy"), 1500);
-  });
-}
-
 /* ================================================================ wiring */
 function drawResponsive() { drawPCA(); drawActive(); }
 let activeQ = 0;
@@ -332,7 +218,7 @@ function setQ(q) {
   drawActive();
 }
 function init() {
-  drawFunnel(); drawWork();
+  drawFunnel();
   const setCountry = countryOptions();
   drawResponsive();
 
@@ -350,7 +236,7 @@ function init() {
   }, 150); });
 
   const showView = (v) => {
-    if (!["findings", "data", "method"].includes(v)) v = "findings";
+    if (!["findings", "data"].includes(v)) v = "findings";
     document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "v-" + v));
     document.querySelectorAll("#viewtabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
     if (v === "findings") drawResponsive();
