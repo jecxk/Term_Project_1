@@ -25,16 +25,16 @@ Double-click `index.html`. It works offline because `data.js` is already built. 
 You only need this if you change the analysis.
 
 1. Download the CSV export from https://howtheyvote.eu (open data, ODbL licence). You need these files: `votes.csv`, `member_votes.csv`, `members.csv`, `oeil_subject_votes.csv`, `oeil_subjects.csv`.
-2. Put them in `../data/raw/`, or anywhere else.
+2. Put them in `data/raw/` at the top of the project, or anywhere else.
 3. Run:
 
 ```bash
 pip install -r requirements.txt
-python build_data.py                 # if the CSVs are in ../data/raw
+python build_data.py                 # if the CSVs are in data/raw
 python build_data.py path/to/raw     # if they are somewhere else
 ```
 
-The script uses the same steps as our notebook (`notebooks/climate_analysis.ipynb`):
+The script uses the same steps as our notebook (`../notebooks/climate_analysis.ipynb`):
 
 1. **Select**: final votes (`is_main`) since 16 July 2024 with an official topic code starting with 3.70 (environment) or 3.60 (energy). That gives 114 votes.
 2. **Encode**: FOR = +1, ABSTENTION = 0, AGAINST = −1. Absences are left out.

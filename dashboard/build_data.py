@@ -3,7 +3,7 @@
 Same selection and methods as notebooks/climate_analysis.ipynb. The result is
 one small JSON object that index.html reads.
 
-    python build_data.py                  # CSVs in ../data/raw
+    python build_data.py                  # CSVs in data/raw (project root)
     python build_data.py path/to/raw      # CSVs somewhere else
 
 Takes about a minute (member_votes.csv has 18.4 million rows).
