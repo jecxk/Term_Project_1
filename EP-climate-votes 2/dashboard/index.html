@@ -4,208 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Party or country? How the European Parliament votes on climate and energy</title>
-<meta name="description" content="Interactive companion to our poster: 114 final votes on environment and energy, 705 MEPs, European Parliament 2024–2026.">
-<meta name="theme-color" content="#0a1a43">
+<meta name="description" content="Dashboard: 114 final votes on environment and energy, 705 MEPs, European Parliament 2024–2026.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/star_gold.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="dash">
 
-<header class="hero">
-  <div class="hero-ring" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="topbar">
-      <span class="badge"><i></i>MIAGE M1 2IS · Term project · Interactive demo</span>
-      <img src="assets/ut_capitole_logo.png" alt="Université Toulouse Capitole">
-    </div>
-    <div class="hero-grid">
-      <div>
-        <h1>Party or country? <br>How the European Parliament votes on <em>climate and energy</em></h1>
-        <p class="lead">Each of the 720 MEPs is elected in one country and sits in one political group. When they vote on climate, which one counts?</p>
-        <div class="team"><b>Ali · Keyhan · Bach</b> &nbsp;—&nbsp; Université Toulouse Capitole</div>
-      </div>
-      <div class="hemi-box">
-        <div class="cap"><span>The Parliament today · 720 seats</span><span>hover a seat</span></div>
-        <div class="chart" id="hemi"></div>
-        <div class="hemi-legend" id="hemi-legend"></div>
-      </div>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><div class="v">114</div><div class="l">final votes on environment &amp; energy, 2024–2026</div></div>
-      <div class="kpi"><div class="v">87%<small> vs 60%</small></div><div class="l">MEPs vote like their <b>group</b>, not like their <b>country</b></div></div>
-      <div class="kpi"><div class="v">674<small>/675</small></div><div class="l">MEPs closer to their group than to their country</div></div>
-    </div>
-  </div>
+<header class="topbar">
+  <a class="brand" href="#findings"><span class="brand-ring"></span><span>Party or country?</span></a>
+  <nav class="viewtabs" id="viewtabs">
+    <button class="on" data-v="findings">Findings</button>
+    <button data-v="data">Data</button>
+    <button data-v="method">How we worked</button>
+  </nav>
+  <a class="btn btn-line" href="assets/poster.jpg" target="_blank">Poster ↗</a>
 </header>
 
-<nav class="toc"><div class="wrap">
-  <a href="#q1"><span class="n">1</span>Group or country</a>
-  <a href="#q2"><span class="n">2</span>Unity</a>
-  <a href="#q3"><span class="n">3</span>Who with whom</a>
-  <a href="#q4"><span class="n">4</span>Division</a>
-  <a href="#explore">Vote explorer</a>
-  <a href="#work">How we worked</a>
-  <a href="#end">Conclusion</a>
-</div></nav>
+<main class="views">
 
-<main class="wrap">
-
-<!-- ============ DATA (short) ============ -->
-<section class="sec" id="data">
-  <div class="card"><div class="funnel" id="funnel"></div>
-  <div class="note" style="margin-top:12px">Data: <a href="https://howtheyvote.eu" target="_blank" rel="noopener">HowTheyVote.eu</a> (export of 12 Dec 2026). A climate vote = official EP topic code <b>3.70</b> (environment) or <b>3.60</b> (energy). Positions coded FOR +1 · ABSTENTION 0 · AGAINST −1; absences left out.</div></div>
-</section>
-
-<div class="divider" aria-hidden="true"><span></span></div>
-
-<!-- ============ Q1 ============ -->
-<section class="sec" id="q1">
-  <div class="sec-head"><div class="num">1</div><div>
-    <h2>Do MEPs vote like their group or like their country?</h2>
-    <p>How often other MEPs take the same position as an MEP, on the same vote.</p>
-  </div></div>
-  <div class="grid g23">
-    <div class="card">
-      <div class="chart" id="agree"></div>
-      <div class="note">Compatriots from other groups agree barely more than strangers.</div>
-      <div class="stat674"><div class="ring">EU</div><div><div class="big" style="font-size:44px">674<small>/675</small></div><div style="font-size:13.5px;color:var(--ink2)">MEPs closer to their group than to their country. The one exception: a Finnish EPP member.</div></div></div>
+<!-- ================= FINDINGS ================= -->
+<section class="view on" id="v-findings">
+  <div class="strip">
+    <div class="strip-title">
+      <div class="eyebrow">European Parliament · climate &amp; energy votes · 2024–2026</div>
+      <h1>Party or country? <span class="muted-h">How Europe votes on climate</span></h1>
+      <p class="verdict"><span>MEPs vote with their <b>political group</b>, not with their <b>country</b>.</span></p>
     </div>
-    <div class="card">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
-        <h3>Map of the MEPs</h3>
-        <div class="seg" id="map-seg"><button class="on" data-v="group">By group</button><button data-v="country">Pick a country</button></div>
+    <div class="kpis">
+      <div class="kpi"><b>114</b><span>final votes on environment &amp; energy</span></div>
+      <div class="kpi"><b>87%</b><span>vote like group colleagues from other countries</span></div>
+      <div class="kpi"><b>60%</b><span>vote like compatriots from other groups</span></div>
+      <div class="kpi"><b>674<small>/675</small></b><span>MEPs closer to their group</span></div>
+    </div>
+  </div>
+
+  <div class="tile tile-find">
+    <div class="tile-head">
+      <h2>Four questions, four answers</h2>
+      <div class="qtabs" id="qlist">
+        <button class="on" data-q="0"><i>1</i>Group or country</button>
+        <button data-q="1"><i>2</i>Unity</button>
+        <button data-q="2"><i>3</i>Who with whom</button>
+        <button data-q="3"><i>4</i>Division</button>
       </div>
-      <div class="sub">Each dot is an MEP, placed only by how they voted. Close = vote alike.</div>
-      <div class="controls"><select id="country-b" aria-label="Country" style="display:none"></select></div>
-      <div class="chart" id="pca"></div>
-      <div class="note" id="map-note"></div>
+    </div>
+    <div class="pane on" data-q="0">
+      <div class="pane-t">How often an MEP takes the same position as other MEPs on the same vote</div>
+      <div class="chart grow" id="agree"></div>
+      <div class="ans"><b>Group.</b> Compatriots from other groups agree barely more than strangers (60% vs 59%). True for 674 of 675 MEPs.</div>
+    </div>
+    <div class="pane" data-q="1">
+      <div class="pane-t">Members voting with their group's majority (114 votes)</div>
+      <div class="chart grow" id="unity"></div>
+      <div class="ans"><b>Every group votes as one:</b> 87% to 97%. MEPs with no group reach only 62%. Groups can still split: the EPP voted 73–72 on rejecting the Soil Monitoring Law.</div>
+    </div>
+    <div class="pane" data-q="2">
+      <div class="pane-row"><div class="pane-t">% of climate votes where two groups vote the same way</div>
+        <div class="seg seg-sm" id="heat-seg"><button class="on" data-v="climate">Climate</button><button data-v="other">Other topics</button></div></div>
+      <div class="chart grow" id="heat"></div>
+      <div class="ans" id="heat-note"></div>
+    </div>
+    <div class="pane" data-q="3">
+      <div class="pane-t">Size of the winning side by domain (lower = more divided)</div>
+      <div class="chart grow" id="division"></div>
+      <div class="ans"><b>A bit more divided.</b> 79% on climate vs 82% on other topics; only agriculture is lower.</div>
     </div>
   </div>
-  <div class="answer"><span class="ic"></span><div><b>Group.</b> MEPs vote with their political group, not with their country.</div></div>
-</section>
 
-<div class="divider" aria-hidden="true"><span></span></div>
-
-<!-- ============ Q2 ============ -->
-<section class="sec" id="q2">
-  <div class="sec-head"><div class="num">2</div><div>
-    <h2>How united is each political group?</h2>
-    <p>Share of a group's members who voted like most of their group, on an average climate vote.</p>
-  </div></div>
-  <div class="card">
-    <div class="chart" id="unity"></div>
-    <div class="note">Hover a bar to see the group's most divided climate vote — e.g. the EPP split <b>73–72</b> on rejecting the Soil Monitoring Law.</div>
-  </div>
-  <div class="answer"><span class="ic"></span><div><b>Very united:</b> 87% to 97%. MEPs with no group reach only 62%.</div></div>
-</section>
-
-<div class="divider" aria-hidden="true"><span></span></div>
-
-<!-- ============ Q3 ============ -->
-<section class="sec" id="q3">
-  <div class="sec-head"><div class="num">3</div><div>
-    <h2>Which groups vote together?</h2>
-    <p>% of votes where two groups took the same position. Groups from left to right.</p>
-  </div></div>
-  <div class="grid g32">
-    <div class="card">
-      <div class="controls"><div class="seg" id="heat-seg"><button class="on" data-v="climate">Climate votes</button><button data-v="other">Other topics</button></div></div>
-      <div class="chart" id="heat"></div>
-      <div class="note" id="heat-note"></div>
+  <div class="tile tile-map">
+    <div class="tile-head">
+      <h2>MEPs cluster by group</h2>
+      <div class="tools">
+        <select id="country-b" aria-label="Country" hidden></select>
+        <div class="seg seg-sm" id="map-seg"><button class="on" data-v="group">By group</button><button data-v="country">By country</button></div>
+      </div>
     </div>
-    <div class="card">
-      <h3>Why the EPP decides</h3>
-      <div class="sub">A majority of 720 seats is 361.</div>
-      <div class="chart" id="majority"></div>
-      <div class="note">Neither bloc wins alone: the EPP, the largest group (185 seats), picks the side.</div>
-    </div>
-  </div>
-  <div class="answer"><span class="ic"></span><div><b>Two blocs, the EPP in between.</b> On climate the EPP votes like far-right ESN <b>51%</b> of the time, against <b>22%</b> on other topics.</div></div>
-</section>
-
-<div class="divider" aria-hidden="true"><span></span></div>
-
-<!-- ============ Q4 ============ -->
-<section class="sec" id="q4">
-  <div class="sec-head"><div class="num">4</div><div>
-    <h2>Is climate more divisive than other topics?</h2>
-    <p>% of MEPs on the winning side of a vote. Lower = more divided.</p>
-  </div></div>
-  <div class="card"><div class="chart" id="division"></div></div>
-  <div class="answer"><span class="ic"></span><div><b>Slightly.</b> 79% on climate vs 82% on other topics; only agriculture is more divided.</div></div>
-</section>
-
-<div class="divider" aria-hidden="true"><span></span></div>
-
-<!-- ============ EXPLORER ============ -->
-<section class="sec" id="explore">
-  <div class="sec-head"><div class="num star"></div><div>
-    <h2>Try it: how did each group vote?</h2>
-    <p>Pick one of the 114 votes. (FOR can mean rejecting a climate rule.)</p>
-  </div></div>
-  <div class="grid g23">
-    <div class="card">
-      <input type="search" id="vsearch" placeholder="Search a law… e.g. deforestation, CO2, soil" aria-label="Search votes" style="width:100%">
-      <div class="vlist" id="vlist"></div>
-      <div class="note" id="vcount"></div>
-    </div>
-    <div class="card" id="vdetail"></div>
+    <div class="chart grow" id="pca"></div>
+    <div class="ans" id="map-note"></div>
   </div>
 </section>
 
-<div class="divider" aria-hidden="true"><span></span></div>
-
-<!-- ============ HOW WE WORKED ============ -->
-<section class="sec" id="work">
-  <div class="sec-head"><div class="num star"></div><div>
-    <h2>How we worked</h2>
-    <p>One question, one notebook, six steps.</p>
-  </div></div>
-  <div class="flow" id="flow"></div>
-  <div class="grid g2" style="margin-top:18px">
-    <div class="card">
-      <h3>The team</h3>
-      <div class="people" id="people" style="grid-template-columns:1fr;margin-top:12px"></div>
-    </div>
-    <div class="card">
-      <h3>The code, in short</h3>
-      <div class="sub">Excerpts from <code>climate_analysis.ipynb</code> (Python · pandas · NumPy)</div>
-      <div class="tabs" id="code-tabs"></div>
-      <div class="code"><div class="bar"><span id="code-file">climate_analysis.ipynb</span><button id="copy">Copy</button></div><pre id="code-pre"></pre><div class="why" id="code-why"></div></div>
-    </div>
+<!-- ================= DATA ================= -->
+<section class="view" id="v-data">
+  <div class="tile tile-funnel">
+    <div class="tile-head"><h2>Data &amp; method</h2></div>
+    <div class="funnel-bars" id="funnel"></div>
+    <p class="small">Source: HowTheyVote.eu, export of 12 Dec 2026 (ODbL). Climate = official EP topic codes 3.70 (environment) and 3.60 (energy). Votes coded FOR +1, ABSTENTION 0, AGAINST −1; absences left out.</p>
+  </div>
+  <div class="tile tile-img tile-model">
+    <div class="tile-head"><h2>Data model</h2><a class="small-link" href="assets/data_model.png" target="_blank">Full size ↗</a></div>
+    <a class="img-box" href="assets/data_model.png" target="_blank"><img src="assets/data_model.png" alt="HowTheyVote.eu data model: 20 tables linked by IDs; member_votes is the fact table"></a>
+  </div>
+  <div class="tile tile-img tile-topics">
+    <div class="tile-head"><h2>What the 114 votes are about</h2><a class="small-link" href="assets/climate_topics.png" target="_blank">Full size ↗</a></div>
+    <a class="img-box" href="assets/climate_topics.png" target="_blank"><img src="assets/climate_topics.png" alt="Number of climate and energy votes per topic: sustainable development 26, climate policy 20, air pollution 18…"></a>
   </div>
 </section>
 
-<!-- ============ CONCLUSION ============ -->
-<section class="sec" id="end">
-  <div class="concl">
-    <div class="concl-ring" aria-hidden="true"></div>
-    <h2>Conclusion</h2>
-    <p class="big-q">To predict how an MEP votes on climate, look at their political group, not their passport.</p>
-    <div class="qa">
-      <div><em>1 · Group or country?</em><b>Group</b><span>87% vs 60%</span></div>
-      <div><em>2 · Unity</em><b>87–97%</b><span>groups vote as one</span></div>
-      <div><em>3 · Who with whom</em><b>Two blocs</b><span>EPP in between</span></div>
-      <div><em>4 · Division</em><b>Slightly more</b><span>79% vs 82%</span></div>
-    </div>
-  </div>
-  <div class="card poster-card" style="margin-top:18px">
-    <a href="assets/poster.jpg" target="_blank"><img src="assets/poster.jpg" alt="Our poster"></a>
-    <div><h3>The poster</h3><p style="font-size:14px;color:var(--ink2)">This page is the interactive companion of our poster: same data, same numbers.</p><a href="assets/poster.jpg" target="_blank">Open the poster ↗</a></div>
+<!-- ================= HOW WE WORKED ================= -->
+<section class="view" id="v-method">
+  <div class="steps" id="flow"></div>
+  <div class="people" id="people"></div>
+  <div class="tile tile-code">
+    <div class="tile-head"><h2>The code, in short</h2><div class="seg seg-sm" id="code-tabs"></div></div>
+    <div class="code grow"><div class="bar"><span id="code-file">climate_analysis.ipynb</span><button id="copy">Copy</button></div><pre id="code-pre"></pre><div class="why" id="code-why"></div></div>
   </div>
 </section>
+
 </main>
 
-<footer>
-  <div class="footer-flag" aria-hidden="true"></div>
-  <div class="wrap">
-    Data: <a href="https://howtheyvote.eu">HowTheyVote.eu</a> (ODbL), export of 12 Dec 2026 · Photo: European Parliament hemicycle © Diliff, CC BY-SA 3.0.<br>
-    MIAGE M1 2IS · Université Toulouse Capitole · Ali, Keyhan, Bach.
-  </div>
-</footer>
+<footer class="dash-foot">Data: <a href="https://howtheyvote.eu" target="_blank" rel="noopener">HowTheyVote.eu</a> (ODbL), export 12 Dec 2026 · Ali · Keyhan · Bach — MIAGE M1 2IS, Université Toulouse Capitole</footer>
 
 <div id="tip" role="tooltip"></div>
 <script src="data.js"></script>

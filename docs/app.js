@@ -81,54 +81,22 @@ function mix(a, b, t) {
 }
 const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 
-/* ================================================================ HERO: hemicycle */
-let hemiFocus = null;
-function drawHemi() {
-  const el = $("#hemi"), w = el.clientWidth || 480, h = Math.round(w * 0.54);
-  const rows = 12, r0 = 0.36, total = 720;
-  const radii = [...Array(rows)].map((_, i) => r0 + ((1 - r0) * i) / (rows - 1));
-  const sumR = radii.reduce((a, b) => a + b, 0);
-  let counts = radii.map((r) => Math.round((total * r) / sumR));
-  counts[rows - 1] += total - counts.reduce((a, b) => a + b, 0);
-  const seats = [];
-  radii.forEach((r, i) => { for (let k = 0; k < counts[i]; k++) seats.push({ r, a: Math.PI * (1 - k / (counts[i] - 1)) }); });
-  seats.sort((p, q) => q.a - p.a || p.r - q.r);
-  const owner = []; ALLG.forEach((g) => { for (let i = 0; i < (E.seats[g] || 0); i++) owner.push(g); });
-  const R = w / 2 - 6, cx = w / 2, cy = h - 4, gap = (R * (1 - r0)) / (rows - 1), dr = Math.min(gap * 0.42, 5.2);
-  let s = svgOpen(w, h);
-  seats.forEach((p, i) => {
-    const g = owner[i] || "NI";
-    const op = hemiFocus && hemiFocus !== g ? 0.18 : 1;
-    s += `<circle cx="${(cx + R * p.r * Math.cos(p.a)).toFixed(1)}" cy="${(cy - R * p.r * Math.sin(p.a)).toFixed(1)}" r="${dr}" fill="${G[g].c}" opacity="${op}" data-g="${g}" data-tip="${esc(`<b>${G[g].s}</b> · ${G[g].side}<br>${E.seats[g]} seats`)}"/>`;
-  });
-  const f = hemiFocus ? E.seats[hemiFocus] : 720;
-  s += `<text x="${cx}" y="${cy - R * r0 * 0.42}" text-anchor="middle" fill="#fff" font-family="Montserrat" font-weight="800" font-size="${Math.max(20, w * 0.07)}">${f}</text>`;
-  s += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" fill="#c3cdea" font-size="${Math.max(10.5, w * 0.024)}">${hemiFocus ? G[hemiFocus].s + " seats" : narrow() ? "seats" : "seats · 361 for a majority"}</text>`;
-  el.innerHTML = s + "</svg>";
-}
-function hemiLegend() {
-  $("#hemi-legend").innerHTML = ALLG.map((g) => `<span data-g="${g}"><i class="dot" style="background:${G[g].c}"></i>${esc(G[g].s)} ${E.seats[g]}</span>`).join("");
-  const set = (g) => { if (g !== hemiFocus) { hemiFocus = g; drawHemi(); } };
-  ["#hemi", "#hemi-legend"].forEach((id) => {
-    $(id).addEventListener("pointerover", (e) => { const t = e.target.closest("[data-g]"); set(t ? t.dataset.g : null); });
-    $(id).addEventListener("pointerleave", () => set(null));
-  });
-}
-
 /* ================================================================ DATA */
 function drawFunnel() {
-  const L = ["All roll-call votes<br>Jul 2019 – Nov 2026", "Final votes only<br><code>is_main</code> = True", "Current Parliament<br>since 16 July 2024", "Climate &amp; energy<br>OEIL 3.70 · 3.60"];
-  $("#funnel").innerHTML = E.funnel.map((n, i) => `<div class="step"><div class="v">${fmt(n)}</div><div class="l">${L[i]}</div><div class="bar"><i style="width:${Math.max(1.5, (n / E.funnel[0]) * 100)}%"></i></div></div>`).join("");
+  const rows = [["roll-call votes in the data", "#0a1f5c"], ["final votes on a text", "#0b2e8a"], ["since July 2024", "#4a6fd1"], ["on climate and energy", "#f2b705"]];
+  const W = [100, 64, 46, 16];   // as on the poster: a funnel, not to scale
+  $("#funnel").innerHTML = E.funnel.map((n, i) => `<div class="fb"><div class="fb-bar" style="width:${W[i]}%;background:${rows[i][1]}"></div><b>${fmt(n)}</b><span>${rows[i][0]}</span></div>`).join("");
 }
+
 /* ================================================================ Q1 */
 let agreeMode = "all";
 function drawAgree() {
   const a = E.agree[agreeMode];
-  const rows = [["Group colleagues <br>from other countries", a.g, "#1f4fbf"], ["Compatriots <br>from other groups", a.c, "#8fb3e3"], ["MEPs who share <br>neither (baseline)", a.b, "#8fb3e3"]];
+  const rows = [["Group colleagues <br>from other countries", a.g, "#0b2e8a"], ["Compatriots <br>from other groups", a.c, "#c8ccd6"], ["MEPs who share <br>neither (baseline)", a.b, "#c8ccd6"]];
   $("#agree").innerHTML = rows.map(([l, v, col], i) => `<div class="ag-row">
      <div class="ag-l">${l}</div>
      <div class="ag-t" data-tip="${esc(`<b>${pct(v, 1)}</b> took the same position<br><span class='m'>average over ${E.agree.n} MEPs</span>`)}">
-       <div class="ag-f" style="width:${v}%;background:${col}"><span>${pct(v)}</span></div><div class="ag-r">${100 - v > 25 ? pct(100 - v) + " different" : ""}</div></div></div>`).join("")
+       <div class="ag-f" style="width:${v}%;background:${col}"><span style="color:${i ? "#1a1a1a" : "#fff"}">${pct(v)}</span></div><div class="ag-r">${100 - v > 25 ? pct(100 - v) + " different" : ""}</div></div></div>`).join("")
     ;
 }
 let country = "";
@@ -145,7 +113,7 @@ function mepTip(m) {
 }
 let mapMode = "group", hiddenG = new Set(), found = null;
 function drawPCA() {
-  const el = $("#pca"), w = el.clientWidth || 800, h = Math.round(narrow() ? w * 1.0 : Math.min(w * 0.56, 560));
+  const el = $("#pca"), w = el.clientWidth || 800, h = el.clientHeight > 150 ? el.clientHeight : Math.round(narrow() ? w * 1.0 : Math.min(w * 0.56, 560));
   const pts = E.meps.filter((p) => p.x != null);
   const m = { l: 10, r: 10, t: 10, b: 30 };
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
@@ -153,27 +121,28 @@ function drawPCA() {
   const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (w - m.l - m.r), Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (h - m.t - m.b);
   const r = narrow() ? 2.7 : 3.6;
   const s = [svgOpen(w, h)];
-  s.push(`<rect x="0" y="0" width="${w}" height="${h - m.b + 6}" rx="14" fill="#f7f9fd"/>`);
+  s.push(`<rect x="0" y="0" width="${w}" height="${h - m.b + 6}" rx="4" fill="#fafbfc"/>`);
   const cmode = mapMode === "country" && country;
   const order = cmode ? [...pts].sort((a, b) => (a.c === country) - (b.c === country)) : pts;
   order.forEach((p) => {
     let fill = G[p.g].c, op = 0.85, rr = r, stroke = "none";
     if (hiddenG.has(p.g)) { op = 0.07; }
-    if (cmode) { if (p.c === country) { rr = r + 2.2; stroke = "#fff"; } else { fill = "#cfd5e1"; op = 0.55; rr = r * 0.8; } }
+    if (cmode) { if (p.c === country) { rr = r + 2.2; stroke = "#fff"; } else { fill = "#d5d8de"; op = 0.55; rr = r * 0.8; } }
     s.push(`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${rr}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.3" data-tip="${esc(mepTip(p))}"/>`);
   });
   if (!cmode) {
     ALLG.filter((g) => g !== "NI" && !hiddenG.has(g)).forEach((g) => {
       const q = pts.filter((p) => p.g === g); if (!q.length) return;
       const mx = q.reduce((a, p) => a + p.x, 0) / q.length, my = q.reduce((a, p) => a + p.y, 0) / q.length;
-      s.push(`<text x="${X(mx)}" y="${Y(my) - 14}" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="${narrow() ? 11 : 13}" fill="#14213d" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" pointer-events="none">${esc(G[g].s)}</text>`);
+      const off = { PFE: [-22, -16], ESN: [10, 0] }[g] || [0, 0];
+      s.push(`<text x="${X(mx) + off[0]}" y="${Y(my) - 14 + off[1]}" text-anchor="middle" font-weight="600" font-size="${narrow() ? 11.5 : 13.5}" fill="#1a1a1a" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" pointer-events="none">${esc(G[g].s)}</text>`);
     });
   }
   if (found) {
     const p = pts.find((q) => q.id === found.id);
-    if (p) s.push(`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="11" fill="none" stroke="#f2b705" stroke-width="3"/><text x="${X(p.x)}" y="${Y(p.y) - 16}" text-anchor="middle" font-weight="700" font-size="12.5" fill="#14213d" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(p.n)} ${flag(p.c)}</text>`);
+    if (p) s.push(`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="11" fill="none" stroke="#1a1a1a" stroke-width="2.5"/><text x="${X(p.x)}" y="${Y(p.y) - 16}" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1a1a1a" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(p.n)} ${flag(p.c)}</text>`);
   }
-  s.push(`<text x="${m.l + 4}" y="${h - 8}" font-size="12" fill="#3d4760">← votes like the left</text><text x="${w - m.r - 4}" y="${h - 8}" font-size="12" fill="#3d4760" text-anchor="end">votes like the right →</text>`);
+  s.push(`<text x="${m.l + 4}" y="${h - 8}" font-size="12" fill="#4a4f5c">← votes like the left</text><text x="${w - m.r - 4}" y="${h - 8}" font-size="12" fill="#4a4f5c" text-anchor="end">votes like the right →</text>`);
   el.innerHTML = s.join("") + "</svg>";
   if (cmode) {
     const q = pts.filter((p) => p.c === country), by = {};
@@ -181,7 +150,7 @@ function drawPCA() {
     $("#map-note").innerHTML = `<b>${flag(country)} ${cname(country)}</b>: ${q.length} MEPs spread over <b>${Object.keys(by).length} groups</b> — ` +
       ALLG.filter((g) => by[g]).map((g) => `${esc(G[g].s)} ${by[g]}`).join(" · ") + `. Same passport, opposite ends of the map.`;
   } else {
-    $("#map-note").innerHTML = `Each group forms its own cluster, from The Left to ESN. Try <b>Pick a country</b>: its MEPs are spread across the whole map.`;
+    $("#map-note").innerHTML = `Close dots vote alike. Each group forms its own cluster, from The Left to ESN. Switch to <b>By country</b>: one country's MEPs are spread across the whole map.`;
   }
 }
 
@@ -193,38 +162,33 @@ function drawUnity() {
     let worst = null;
     E.votes.forEach((x) => { if (x.u[g] != null && (!worst || x.u[g] < worst.u[g])) worst = x; });
     const t = `<b>${esc(G[g].n)}</b><br>Unity ${pct(v, 1)}` + (worst && g !== "NI" ? `<br><span class='m'>Most divided vote: ${esc(worst.t.slice(0, 70))} (${worst.d}) — ${pct(worst.u[g])}</span>` : "");
-    return hbar({ label: `<i class="dot" style="background:${G[g].c}"></i> ${esc(G[g].s)}`, value: v, color: g === "NI" ? "#c3c8d4" : G[g].c, text: pct(v), tipHtml: t, muted: g === "NI" });
+    return hbar({ label: esc(G[g].s), value: v, color: g === "NI" ? "#c8ccd6" : "#0b2e8a", text: pct(v), tipHtml: t, muted: g === "NI" });
   }).join("") + "</div>";
-}
-function stack(c, big) {
-  const [f, a, ab] = c, t = f + a + ab || 1;
-  const segs = [[f, "FOR"], [a, "AGAINST"], [ab, "ABSTENTION"]].filter(([n]) => n > 0)
-    .map(([n, k]) => `<div style="width:${(n / t) * 100}%;background:${POS[k]}" data-tip="${esc(`<b>${k}</b> ${n} (${pct((n / t) * 100)})`)}">${(n / t) > (big ? 0.07 : 0.12) ? n : ""}</div>`).join("");
-  return `<div class="stack${big ? " big" : ""}">${segs}</div>`;
 }
 /* ================================================================ Q3 */
 let heatMode = "climate", pair = [4, 7];
 function drawHeat() {
-  const el = $("#heat"), w = Math.min(el.clientWidth || 520, 560), n = ORDER.length;
-  const lw = narrow() ? 64 : 84, top = narrow() ? 58 : 64, cell = Math.floor((w - lw - 4) / n), h = top + cell * n + 4;
-  const s = [svgOpen(w, h)];
+  const el = $("#heat"), n = ORDER.length, lw = narrow() ? 64 : 84, top = narrow() ? 60 : 74;
+  const byH = el.clientHeight > 200 ? lw + 4 + Math.floor((el.clientHeight - top - 18) / n) * n : 9999;
+  const w = Math.min(el.clientWidth || 520, 560, byH), cell = Math.floor((w - lw - 4) / n), h = top + cell * n + 4;
+  const s = [svgOpen(w, h, `style="max-width:${w}px;margin:0 auto"`)];
   const M = E.heat.climate, O = E.heat.other;
-  ORDER.forEach((g, j) => s.push(`<text transform="translate(${lw + cell * j + cell / 2 + 4} ${top - 8}) rotate(-40)" font-size="${narrow() ? 10.5 : 12}" fill="#3d4760" font-weight="600">${esc(G[g].s)}</text>`));
+  ORDER.forEach((g, j) => s.push(`<text transform="translate(${lw + cell * j + cell / 2 + 4} ${top - 8}) rotate(-40)" font-size="${narrow() ? 10.5 : 12}" fill="#4a4f5c" font-weight="600">${esc(G[g].s)}</text>`));
   ORDER.forEach((a, i) => {
-    s.push(`<text x="${lw - 8}" y="${top + cell * i + cell / 2 + 4}" font-size="${narrow() ? 10.5 : 12}" fill="#3d4760" font-weight="600" text-anchor="end">${esc(G[a].s)}</text>`);
+    s.push(`<text x="${lw - 8}" y="${top + cell * i + cell / 2 + 4}" font-size="${narrow() ? 10.5 : 12}" fill="#4a4f5c" font-weight="600" text-anchor="end">${esc(G[a].s)}</text>`);
     ORDER.forEach((b, j) => {
       const x = lw + cell * j, y = top + cell * i;
-      if (i === j) { s.push(`<rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="5" fill="#f4f6fb"/>`); return; }
+      if (i === j) { s.push(`<rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="2" fill="#f4f5f7"/>`); return; }
       let v, fill;
       if (heatMode === "diff") {
         v = M[i][j] - O[i][j]; const t = Math.min(1, Math.abs(v) / 40);
         fill = v >= 0 ? mix("#f1f2f5", "#1d4fb8", t) : mix("#f1f2f5", "#d4511f", t);
-      } else { v = (heatMode === "climate" ? M : O)[i][j]; fill = mix("#eef3fb", "#0b2e7a", Math.max(0, (v - 15) / 85)); }
+      } else { v = (heatMode === "climate" ? M : O)[i][j]; fill = mix("#eef1f7", "#0b2e8a", Math.max(0, (v - 15) / 85)); }
       const sel = (pair[0] === i && pair[1] === j) || (pair[0] === j && pair[1] === i);
       const txt = heatMode === "diff" ? (v > 0 ? "+" : "") + Math.round(v) : Math.round(v);
       const tt = `<b>${esc(G[a].s)} &amp; ${esc(G[b].s)}</b><br>Climate: ${pct(M[i][j])} · Other topics: ${pct(O[i][j])}<br><span class='m'>difference ${(M[i][j] - O[i][j] > 0 ? "+" : "") + Math.round(M[i][j] - O[i][j])} points</span>`;
-      s.push(`<g class="hc" data-i="${i}" data-j="${j}" data-tip="${esc(tt)}" style="cursor:pointer"><rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="5" fill="${fill}" ${sel ? 'stroke="#f2b705" stroke-width="3"' : ""}/>` +
-        `<text x="${x + cell / 2}" y="${y + cell / 2 + 4.5}" text-anchor="middle" font-size="${cell < 40 ? 11 : 13.5}" font-weight="${sel ? 800 : 600}" fill="${lum(fill) < 0.5 ? "#fff" : "#14213d"}" pointer-events="none">${txt}</text></g>`);
+      s.push(`<g class="hc" data-i="${i}" data-j="${j}" data-tip="${esc(tt)}" style="cursor:pointer"><rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="2" fill="${fill}" ${sel ? 'stroke="#1a1a1a" stroke-width="2.5"' : ""}/>` +
+        `<text x="${x + cell / 2}" y="${y + cell / 2 + 4.5}" text-anchor="middle" font-size="${cell < 40 ? 11 : 13.5}" font-weight="${sel ? 800 : 600}" fill="${lum(fill) < 0.5 ? "#fff" : "#1a1a1a"}" pointer-events="none">${txt}</text></g>`);
     });
   });
   el.innerHTML = s.join("") + "</svg>";
@@ -235,56 +199,14 @@ function drawHeat() {
   };
   $("#heat-note").innerHTML = notes[heatMode];
 }
-function drawMajority() {
-  const L = ["GUE_NGL", "GREEN_EFA", "SD", "RENEW"], Rr = ["ECR", "PFE", "ESN"];
-  const rows = [["Left &amp; centre + EPP", [...L, "EPP"]], ["Right + EPP", ["EPP", ...Rr]], ["Left &amp; centre alone", L], ["Right alone", Rr]];
-  $("#majority").innerHTML = rows.map(([lab, gs], ri) => {
-    const tot = gs.reduce((a, g) => a + E.seats[g], 0), ok = tot >= 361;
-    return `<div class="mj"><div class="mj-l">${lab}</div><div class="mj-t">${gs.map((g) => `<div style="width:${(E.seats[g] / 720) * 100}%;background:${G[g].c}" data-tip="${esc(`<b>${G[g].s}</b> ${E.seats[g]} seats`)}"></div>`).join("")}<i style="left:${(361 / 720) * 100}%"></i>${ri === 0 ? `<em style="left:${(361 / 720) * 100}%">majority 361</em>` : ""}</div>
-      <div class="mj-v ${ok ? "ok" : "ko"}">${tot} ${ok ? "✓" : "✗"}</div></div>`;
-  }).join("");
-}
-
 /* ================================================================ Q4 */
 function drawDivision() {
   const short = { "Environment and energy": "Climate & energy", "Foreign and security policy": "Foreign & security", "Relations with other countries": "External relations", "Information and communication": "Info. & communication" };
   $("#division").innerHTML = `<div class="hbars" style="--lw:${narrow() ? 118 : 150}px">` + E.division.map((d) => {
     const cl = d.name === "Environment and energy", ot = d.name === "All other topics";
-    return hbar({ label: esc(short[d.name] || d.name), value: d.won, color: cl ? "#1f4fbf" : ot ? "#5c6479" : "#c3c8d4", text: pct(d.won), bold: cl || ot, tipHtml: `<b>${esc(d.name)}</b><br>${d.votes} final votes · ${pct(d.won, 1)} on the winning side` });
+    return hbar({ label: esc(short[d.name] || d.name), value: d.won, color: cl ? "#0b2e8a" : ot ? "#5c6170" : "#c8ccd6", text: pct(d.won), bold: cl || ot, tipHtml: `<b>${esc(d.name)}</b><br>${d.votes} final votes · ${pct(d.won, 1)} on the winning side` });
   }).join("") + `</div><div class="note">Bars start at 0. The differences are small: 77% to 88%.</div>`;
 }
-/* ================================================================ EXPLORER */
-let vSel = 170398, vSort = "close", vQuery = "";
-function drawVList() {
-  const q = vQuery.trim().toLowerCase();
-  let list = E.votes.filter((v) => !q || v.t.toLowerCase().includes(q) || (v.proc || "").toLowerCase().includes(q) || v.type.toLowerCase().includes(q));
-  list = list.sort(vSort === "close" ? (a, b) => a.win - b.win : (a, b) => b.d.localeCompare(a.d));
-  $("#vlist").innerHTML = list.map((v) => `<div class="vrow${v.id === vSel ? " on" : ""}" data-id="${v.id}"><span class="d">${v.d}</span><span class="t">${esc(v.t)}</span><span class="pill ${v.r}">${v.f}–${v.a}</span></div>`).join("") || `<div style="padding:16px;color:var(--muted)">No vote matches “${esc(vQuery)}”.</div>`;
-  $("#vcount").textContent = `${list.length} of ${E.votes.length} votes · ${vSort === "close" ? "most divided first" : "newest first"}`;
-}
-function drawVDetail() {
-  const v = E.votes.find((x) => x.id === vSel); if (!v) return;
-  const pos = (c) => { const [f, a, ab] = c; const t = f + a + ab; if (!t) return "—"; return f >= a && f >= ab ? "FOR" : a >= ab ? "AGAINST" : "ABSTENTION"; };
-  const camps = { FOR: [], AGAINST: [], ABSTENTION: [] };
-  ORDER.forEach((g) => { const p = pos(v.g[g]); if (camps[p]) camps[p].push(G[g].s); });
-  const d = new Date(v.d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  $("#vdetail").innerHTML = `<div class="vhead"><span class="type">${esc(v.type)}</span><h3>${esc(v.t)}</h3>
-      <div class="meta">${d}${v.proc ? " · " + esc(v.proc) : ""} · <span class="pill ${v.r}">${v.r}</span></div></div>
-    <div class="tally"><div><b style="color:var(--for)">${v.f}</b><span>FOR</span></div><div><b style="color:var(--against)">${v.a}</b><span>AGAINST</span></div><div><b style="color:#7b8396">${v.ab}</b><span>ABSTENTION</span></div></div>
-    <div class="note" style="margin:0 0 12px">Winning side: <b>${pct(v.win)}</b> of MEPs who voted FOR or AGAINST ${v.win < 65 ? "— a close, divided vote." : v.win > 90 ? "— almost unanimous." : "."}</div>
-    <div class="legend" style="margin-bottom:8px"><span><i class="sq" style="background:var(--for)"></i>FOR</span><span><i class="sq" style="background:var(--against)"></i>AGAINST</span><span><i class="sq" style="background:var(--abst)"></i>ABSTENTION</span><span style="color:var(--muted)">· left → right</span></div>
-    ${ALLG.map((g) => { const c = v.g[g], t = c[0] + c[1] + c[2]; return `<div class="gv"><div class="gv-l"><i class="dot" style="background:${G[g].c}"></i>${esc(G[g].s)}</div>${t ? stack(c) : '<div class="stack"></div>'}<div class="gv-u">${g !== "NI" && v.u[g] != null ? pct(v.u[g]) : ""}</div></div>`; }).join("")}
-    <div class="note" style="margin-top:4px">Right column: group unity on this vote.</div>
-    <div class="camps">${Object.entries(camps).filter(([, l]) => l.length).map(([k, l]) => `<div><span class="sq" style="background:${POS[k]}"></span><b>${k}</b> ${l.map(esc).join(", ")}</div>`).join("")}</div>
-    <a class="ext" href="https://howtheyvote.eu/votes/${v.id}" target="_blank" rel="noopener">See this vote on HowTheyVote.eu ↗</a>`;
-}
-function selectVote(id, scroll) {
-  vSel = id; drawVList(); drawVDetail();
-  const row = document.querySelector(`.vrow[data-id="${id}"]`);
-  if (row) row.scrollIntoView({ block: "nearest" });
-  if (scroll) $("#explore").scrollIntoView({ behavior: "smooth" });
-}
-
 /* ================================================================ HOW WE WORKED */
 const FLOW = [
   ["❓", "Question & scope", "Problem statement, 4 sub-questions, what is in and out of scope.", "Keyhan · all", "README.md"],
@@ -295,9 +217,9 @@ const FLOW = [
   ["🖼️", "Check & share", "Re-run with one vote per law; poster, this dashboard, presentation.", "Bach · Keyhan · all", "poster + demo"],
 ];
 const PEOPLE = [
-  ["A", "Ali", "Analysis lead", "#1f4fbf", ["Analysis notebook: selection, encoding, the four analyses and their charts", "Methodology tables", "Consistency check notebook ↔ poster"]],
-  ["K", "Keyhan", "Research & storytelling", "#e0a400", ["Project idea and topic choice (climate & energy)", "Problem statement and sub-questions", "Background on the EP and its groups; presentation script"]],
-  ["B", "Bach", "Data model & design", "#2f9e6e", ["Data model and schema of the HowTheyVote tables", "Data analysis report; MEP map (PCA) script", "Poster design and layout"]],
+  ["A", "Ali", "Analysis lead", "#0b2e8a", ["Analysis notebook: selection, encoding, the four analyses and their charts", "Methodology tables", "Consistency check notebook ↔ poster"]],
+  ["K", "Keyhan", "Research & storytelling", "#0b2e8a", ["Project idea and topic choice (climate & energy)", "Problem statement and sub-questions", "Background on the EP and its groups; presentation script"]],
+  ["B", "Bach", "Data model & design", "#0b2e8a", ["Data model and schema of the HowTheyVote tables", "Data analysis report; MEP map (PCA) script", "Poster design and layout"]],
 ];
 const CODE = [
   ["Select", `# A climate vote = at least one topic code starting with 3.70 or 3.60
@@ -385,12 +307,12 @@ let codeIdx = 0;
 function drawCode() {
   $("#code-tabs").innerHTML = CODE.map(([n], i) => `<button class="${i === codeIdx ? "on" : ""}" data-i="${i}">${i + 1}. ${n}</button>`).join("");
   $("#code-pre").innerHTML = highlight(CODE[codeIdx][1]);
-  $("#code-why").innerHTML = "💡 " + CODE[codeIdx][2];
+  $("#code-why").innerHTML = "<b>Why:</b> " + CODE[codeIdx][2];
   $("#code-file").textContent = `climate_analysis.ipynb · ${CODE[codeIdx][0]}`;
 }
 function drawWork() {
-  $("#flow").innerHTML = FLOW.map(([ic, t, p, who, out], i) => `<div class="fstep"><div class="ic">${ic}</div><h4>${i + 1}. ${t}</h4><p>${p}</p><div class="out">${out}</div><div class="who">👤 ${who}</div></div>`).join("");
-  $("#people").innerHTML = PEOPLE.map(([l, n, r, c, items]) => `<div class="person"><div class="avatar" style="background:${c}">${l}</div><div><h4>${n}</h4><div class="role">${r}</div><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul></div></div>`).join("");
+  $("#flow").innerHTML = FLOW.map(([ic, t, p, who], i) => `<div class="fstep"><div class="k">0${i + 1}</div><h4>${t}</h4><p>${p}</p><div class="who">${who}</div></div>`).join("");
+  $("#people").innerHTML = PEOPLE.map(([l, n, r, c, items]) => `<div class="person"><div class="top"><div class="avatar" style="background:${c}">${l}</div><div><h4>${n}</h4><div class="role">${r}</div></div></div><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("");
   drawCode();
   $("#code-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { codeIdx = +b.dataset.i; drawCode(); } });
   $("#copy").addEventListener("click", async () => {
@@ -400,28 +322,50 @@ function drawWork() {
 }
 
 /* ================================================================ wiring */
-function drawResponsive() { drawHemi(); drawPCA(); drawHeat(); drawUnity(); drawDivision(); }
+function drawResponsive() { drawPCA(); drawActive(); }
+let activeQ = 0;
+function drawActive() { [drawAgree, drawUnity, drawHeat, drawDivision][activeQ](); }
+function setQ(q) {
+  activeQ = q;
+  document.querySelectorAll("#qlist [data-q]").forEach((b) => b.classList.toggle("on", +b.dataset.q === q));
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", +p.dataset.q === q));
+  drawActive();
+}
 function init() {
-  hemiLegend(); drawFunnel(); drawAgree(); drawMajority(); drawVList(); drawVDetail(); drawWork();
+  drawFunnel(); drawWork();
   const setCountry = countryOptions();
   drawResponsive();
 
+  $("#qlist").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) setQ(+b.dataset.q); });
   seg("#heat-seg", (v) => { heatMode = v; drawHeat(); });
   seg("#map-seg", (v) => {
-    mapMode = v; $("#country-b").style.display = v === "country" ? "" : "none";
+    mapMode = v; $("#country-b").hidden = v !== "country";
     if (v === "country" && !country) setCountry("FRA"); else drawPCA();
   });
-  $("#vlist").addEventListener("click", (e) => { const r = e.target.closest(".vrow"); if (r) selectVote(+r.dataset.id); });
-  $("#vsearch").addEventListener("input", (e) => { vQuery = e.target.value; drawVList(); });
 
-  let lastW = window.innerWidth, timer;
-  window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawResponsive(); } }, 150); });
+  let lastW = window.innerWidth, lastH = window.innerHeight, timer;
+  window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => {
+    const big = window.innerWidth >= 1100;   // on desktop the tiles follow the window height too
+    if (window.innerWidth !== lastW || (big && window.innerHeight !== lastH)) { lastW = window.innerWidth; lastH = window.innerHeight; drawResponsive(); }
+  }, 150); });
 
-  const links = [...document.querySelectorAll("nav.toc a")];
-  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
-    if (en.isIntersecting) links.forEach((a) => { const on = a.getAttribute("href") === "#" + en.target.id; a.classList.toggle("on", on); if (on) { const bar = a.parentElement; bar.scrollTo({ left: a.offsetLeft - bar.clientWidth / 2 + a.clientWidth / 2, behavior: "smooth" }); } });
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  document.querySelectorAll("section.sec").forEach((s) => io.observe(s));
+  const showView = (v) => {
+    if (!["findings", "data", "method"].includes(v)) v = "findings";
+    document.querySelectorAll(".view").forEach((el) => el.classList.toggle("on", el.id === "v-" + v));
+    document.querySelectorAll("#viewtabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    if (v === "findings") drawResponsive();
+    if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
+  };
+  $("#viewtabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showView(b.dataset.v); });
+  window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
+  showView(location.hash.slice(1));
+  window.addEventListener("load", () => { drawResponsive(); setTimeout(drawResponsive, 300); });
+  requestAnimationFrame(() => requestAnimationFrame(drawResponsive));
+  if (window.ResizeObserver) {            // redraw the map and the active chart when their tile changes size
+    let rT; const ro = new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { drawPCA(); drawActive(); }, 80); });
+    ro.observe($("#pca")); ro.observe($(".tile-find"));
+  }
+  if (document.fonts) document.fonts.ready.then(drawResponsive);
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
 })();
