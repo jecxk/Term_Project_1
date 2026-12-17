@@ -37,7 +37,7 @@ domain, and a vote explorer showing how each group and each country voted. It ru
 
 Rebuild it after a change (needs the raw export in `EP-climate-votes 2/data/raw/`, about 1 minute):
 ```bash
-.venv/bin/python "EP-climate-votes 2/dashboard/build_dashboard.py"   # → EP-climate-votes 2/dashboard/ and docs/
+.venv/bin/python "EP-climate-votes 2/dashboard/build_data.py"   # raw CSVs → dashboard/data.js (copy dashboard/* to docs/ for GitHub Pages)
 ```
 **Publish:** GitHub → *Settings → Pages* → *Deploy from a branch* → `main`, folder `/docs`.
 
@@ -68,7 +68,7 @@ src/
 data/                   processed data (raw/ is ignored)
 figures/                F0–F13
 poster/                 first A0 poster (VoteMatch EU): poster.html (source), poster_A0.pdf, poster.png
-EP-climate-votes 2/      final group folder: notebook, figures, dashboard/ (build_dashboard.py), poster/ (final A2/A0 + QR)
+EP-climate-votes 2/      final group folder: notebook, figures, dashboard/ (build_data.py → data.js; index.html · app.js · style.css), poster/ (final A2/A0 + QR)
 docs/index.html         the dashboard, served by GitHub Pages
 docs/                   DATA_ANALYSIS_REPORT.pdf (main report: data model, analysis, RQ answers), DATA_AND_FINDINGS.md, PROJECT_SUMMARY.pdf (simple explanation), PIPELINE_EN.md (detailed method),
                         FINAL_CHECK.md (demo prep), PROMPTS.md, poster_text.md, research plan

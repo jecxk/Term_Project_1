@@ -9,7 +9,7 @@ along national lines? (1) group or country, (2) how united each group is, (3) is
 |---|---|
 | `notebooks/climate_analysis.ipynb` | the analysis (data: HowTheyVote.eu export of 12 Dec 2026, in `data/raw/`, not committed) |
 | `figures/` | charts saved by the notebook |
-| `dashboard/` | interactive dashboard built from the notebook's analyses: `build_dashboard.py` → `index.html` |
+| `dashboard/` | interactive dashboard (desktop + phone): `build_data.py` re-runs the notebook's methods on the raw CSVs → `data.js`; `index.html` · `app.js` · `style.css` draw it (no library) |
 | `poster/poster_final_A2.pdf`, `poster_final_A0.pdf`, `poster_final_preview.png` | final poster (Canva design) |
 | `poster/eu_theme/` | poster source (HTML + `make_charts.py`), A3 export |
 | `poster/qr_dashboard.svg` / `.png` | QR code to the dashboard, <https://jecxk.github.io/Term_Project_1/> |
