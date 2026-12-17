@@ -1,21 +1,25 @@
-"""Build dashboard/data.js from the HowTheyVote CSVs.
+"""Build data.js for the dashboard from the HowTheyVote.eu CSV files.
 
-Same selection and methods as notebooks/climate_analysis.ipynb, exported as one
-small JSON object for the interactive dashboard (dashboard/index.html).
+Same selection and methods as notebooks/climate_analysis.ipynb. The result is
+one small JSON object that index.html reads.
 
-    python dashboard/build_data.py        # from the project folder, ~1 minute
+    python build_data.py                  # CSVs in ../data/raw
+    python build_data.py path/to/raw      # CSVs somewhere else
+
+Takes about a minute (member_votes.csv has 18.4 million rows).
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw"
+RAW = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "raw"
 OUT = Path(__file__).resolve().parent / "data.js"
 
-# ---------------------------------------------------------------- 1. load
+# 1. load
 votes = pd.read_csv(RAW / "votes.csv")
 votes["timestamp"] = pd.to_datetime(votes["timestamp"].str[:19])
 member_votes = pd.read_csv(
@@ -27,7 +31,7 @@ members = pd.read_csv(RAW / "members.csv")
 oeil_subject_votes = pd.read_csv(RAW / "oeil_subject_votes.csv", dtype={"oeil_subject_code": str})
 oeil_subjects = pd.read_csv(RAW / "oeil_subjects.csv", dtype={"code": str})
 
-# ---------------------------------------------------------------- 2. select
+# 2. select
 is_climate = oeil_subject_votes["oeil_subject_code"].str.startswith(("3.70", "3.60"))
 climate_ids = oeil_subject_votes.loc[is_climate, "vote_id"].unique()
 final_t10 = votes[votes["is_main"] & (votes["timestamp"] >= "2024-07-16")]
@@ -48,13 +52,13 @@ topics = (oeil_subject_votes[is_climate & oeil_subject_votes["vote_id"].isin(cli
           .groupby(["code", "label"])["vote_id"].nunique()
           .sort_values(ascending=False).reset_index(name="votes"))
 
-# ---------------------------------------------------------------- 3. encode
+# 3. encode
 cmv = member_votes[member_votes["vote_id"].isin(climate["id"])].copy()
 cmv["group_code"] = cmv["group_code"].cat.remove_unused_categories()
 cmv["value"] = cmv["position"].map({"FOR": 1, "ABSTENTION": 0, "AGAINST": -1}).astype(float)
 
 
-# ---------------------------------------------------------------- 4.1 group or country
+# 4.1 group or country
 def agreement(data):
     d = data.dropna(subset=["value"]).copy()
 
@@ -99,7 +103,7 @@ if P[g_pca == "EPP", 1].mean() < 0:
     P[:, 1] *= -1
 pca = pd.DataFrame(P, index=table.index, columns=["x", "y"])
 
-# ---------------------------------------------------------------- 4.2 unity
+# 4.2 unity
 def group_unity(data):
     d = data.dropna(subset=["value"])
     counts = d.groupby(["group_code", "vote_id", "value"], observed=True).size().unstack(fill_value=0)
@@ -109,7 +113,7 @@ def group_unity(data):
 unity = group_unity(cmv)
 unity_check = group_unity(cmv[cmv["vote_id"].isin(one_per_procedure["id"])])
 
-# ---------------------------------------------------------------- 4.3 who votes with whom
+# 4.3 who votes with whom
 is_clim = final_t10["id"].isin(climate["id"])
 other_votes = final_t10.loc[~is_clim, "id"]
 
@@ -136,7 +140,7 @@ def matrix(pos):
     return [[round(float((pos[a] == pos[b]).mean() * 100), 1) for b in ORDER] for a in ORDER]
 
 
-# ---------------------------------------------------------------- 4.4 division by domain
+# 4.4 division by domain
 sizes = final_t10.set_index("id")[["count_for", "count_against"]]
 winners, losers = sizes.max(axis=1), sizes.min(axis=1)
 domains = {"Agriculture": "3.10", "Information and communication": "3.30", "Industry": "3.40",
@@ -153,12 +157,12 @@ for name, ids in domain_votes.items():
     division.append({"name": name, "votes": int(m.sum()), "won": round(w / (w + l) * 100, 1)})
 division.sort(key=lambda r: r["won"])
 
-# ---------------------------------------------------------------- seats (last climate vote)
+# seats (last climate vote)
 last_id = climate["id"].iloc[-1]
 seats = (member_votes[member_votes["vote_id"] == last_id]["group_code"]
          .value_counts().reindex(ORDER + ["NI"]).fillna(0).astype(int).to_dict())
 
-# ---------------------------------------------------------------- MEPs
+# MEPs
 mem = members.set_index("id")
 ids = sorted(set(agree.index) | set(pca.index))
 meps = []
@@ -175,7 +179,7 @@ for i in ids:
         "ac": round(float(agree.at[i, "c"]) * 100, 1) if i in agree.index else None,
     })
 
-# ---------------------------------------------------------------- the 114 votes
+# the 114 votes
 vote_list = []
 for _, v in climate.iterrows():
     c = counts_clim.xs(v["id"], level="vote_id")

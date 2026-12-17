@@ -1,4 +1,5 @@
-/* Party or country? — interactive dashboard. Data: data.js (built by build_data.py). */
+// Party or country? Dashboard for the EP climate votes.
+// Data comes from data.js, made by build_data.py.
 (() => {
 "use strict";
 const E = window.EP;
@@ -7,7 +8,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const fmt = (n) => n.toLocaleString("en-US");
 const pct = (n, d = 0) => `${(+n).toFixed(d)}%`;
 
-/* ---------------------------------------------------------------- groups & countries */
+// groups & countries
 const G = {
   GUE_NGL: { s: "The Left", n: "The Left", c: "#8B1A1A", side: "Far left" },
   GREEN_EFA: { s: "Greens/EFA", n: "Greens/European Free Alliance", c: "#3A9E3A", side: "Left" },
@@ -30,10 +31,9 @@ const C = {
 };
 const flag = (c) => (C[c] ? [...C[c][1]].map((ch) => String.fromCodePoint(127397 + ch.charCodeAt(0))).join("") : "");
 const cname = (c) => (C[c] ? C[c][0] : c);
-const POS = { FOR: "var(--for)", AGAINST: "var(--against)", ABSTENTION: "var(--abst)" };
 const narrow = () => window.innerWidth < 640;
 
-/* ---------------------------------------------------------------- tooltip */
+// tooltip
 const tip = $("#tip");
 let tipLocked = null;
 function showTip(html, x, y) {
@@ -58,7 +58,7 @@ document.addEventListener("pointerdown", (e) => {
 });
 window.addEventListener("scroll", () => { if (tipLocked) { hideTip(); tipLocked = null; } }, { passive: true });
 
-/* ---------------------------------------------------------------- small helpers */
+// small helpers
 function seg(id, cb) {
   const el = $(id);
   el.addEventListener("click", (e) => {
@@ -81,17 +81,16 @@ function mix(a, b, t) {
 }
 const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 
-/* ================================================================ DATA */
+// Data tab: selection funnel
 function drawFunnel() {
   const rows = [["roll-call votes in the data", "#0a1f5c"], ["final votes on a text", "#0b2e8a"], ["since July 2024", "#4a6fd1"], ["on climate and energy", "#f2b705"]];
-  const W = [100, 64, 46, 16];   // as on the poster: a funnel, not to scale
+  const W = [100, 64, 46, 16];   // bar widths as on the poster (not to scale)
   $("#funnel").innerHTML = E.funnel.map((n, i) => `<div class="fb"><div class="fb-bar" style="width:${W[i]}%;background:${rows[i][1]}"></div><b>${fmt(n)}</b><span>${rows[i][0]}</span></div>`).join("");
 }
 
-/* ================================================================ Q1 */
-let agreeMode = "all";
+// Q1: group or country
 function drawAgree() {
-  const a = E.agree[agreeMode];
+  const a = E.agree.all;
   const rows = [["Group colleagues <br>from other countries", a.g, "#0b2e8a"], ["Compatriots <br>from other groups", a.c, "#c8ccd6"], ["MEPs who share <br>neither (baseline)", a.b, "#c8ccd6"]];
   $("#agree").innerHTML = rows.map(([l, v, col], i) => `<div class="ag-row">
      <div class="ag-l">${l}</div>
@@ -111,7 +110,7 @@ function countryOptions() {
 function mepTip(m) {
   return `<b>${esc(m.n)}</b><br>${flag(m.c)} ${cname(m.c)} · ${esc(G[m.g].s)}` + (m.ag != null ? `<br><span class='m'>agrees with group ${pct(m.ag)} · with country ${pct(m.ac)}</span>` : "");
 }
-let mapMode = "group", hiddenG = new Set(), found = null;
+let mapMode = "group";
 function drawPCA() {
   const el = $("#pca"), w = el.clientWidth || 800, h = el.clientHeight > 150 ? el.clientHeight : Math.round(narrow() ? w * 1.0 : Math.min(w * 0.56, 560));
   const pts = E.meps.filter((p) => p.x != null);
@@ -126,46 +125,40 @@ function drawPCA() {
   const order = cmode ? [...pts].sort((a, b) => (a.c === country) - (b.c === country)) : pts;
   order.forEach((p) => {
     let fill = G[p.g].c, op = 0.85, rr = r, stroke = "none";
-    if (hiddenG.has(p.g)) { op = 0.07; }
     if (cmode) { if (p.c === country) { rr = r + 2.2; stroke = "#fff"; } else { fill = "#d5d8de"; op = 0.55; rr = r * 0.8; } }
     s.push(`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${rr}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.3" data-tip="${esc(mepTip(p))}"/>`);
   });
   if (!cmode) {
-    ALLG.filter((g) => g !== "NI" && !hiddenG.has(g)).forEach((g) => {
+    ALLG.filter((g) => g !== "NI").forEach((g) => {
       const q = pts.filter((p) => p.g === g); if (!q.length) return;
       const mx = q.reduce((a, p) => a + p.x, 0) / q.length, my = q.reduce((a, p) => a + p.y, 0) / q.length;
       const off = { PFE: [-22, -16], ESN: [10, 0] }[g] || [0, 0];
       s.push(`<text x="${X(mx) + off[0]}" y="${Y(my) - 14 + off[1]}" text-anchor="middle" font-weight="600" font-size="${narrow() ? 11.5 : 13.5}" fill="#1a1a1a" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round" pointer-events="none">${esc(G[g].s)}</text>`);
     });
   }
-  if (found) {
-    const p = pts.find((q) => q.id === found.id);
-    if (p) s.push(`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="11" fill="none" stroke="#1a1a1a" stroke-width="2.5"/><text x="${X(p.x)}" y="${Y(p.y) - 16}" text-anchor="middle" font-weight="700" font-size="12.5" fill="#1a1a1a" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(p.n)} ${flag(p.c)}</text>`);
-  }
   s.push(`<text x="${m.l + 4}" y="${h - 8}" font-size="12" fill="#4a4f5c">← votes like the left</text><text x="${w - m.r - 4}" y="${h - 8}" font-size="12" fill="#4a4f5c" text-anchor="end">votes like the right →</text>`);
   el.innerHTML = s.join("") + "</svg>";
   if (cmode) {
     const q = pts.filter((p) => p.c === country), by = {};
     q.forEach((p) => (by[p.g] = (by[p.g] || 0) + 1));
-    $("#map-note").innerHTML = `<b>${flag(country)} ${cname(country)}</b>: ${q.length} MEPs spread over <b>${Object.keys(by).length} groups</b> — ` +
+    $("#map-note").innerHTML = `<b>${flag(country)} ${cname(country)}</b>: ${q.length} MEPs spread over <b>${Object.keys(by).length} groups</b>: ` +
       ALLG.filter((g) => by[g]).map((g) => `${esc(G[g].s)} ${by[g]}`).join(" · ") + `. Same passport, opposite ends of the map.`;
   } else {
     $("#map-note").innerHTML = `Close dots vote alike. Each group forms its own cluster, from The Left to ESN. Switch to <b>By country</b>: one country's MEPs are spread across the whole map.`;
   }
 }
 
-/* ================================================================ Q2 */
-let unityMode = 0;
+// Q2: unity
 function drawUnity() {
-  const rows = ALLG.map((g) => ({ g, v: E.unity[g][unityMode] })).sort((a, b) => (a.g === "NI") - (b.g === "NI") || b.v - a.v);
+  const rows = ALLG.map((g) => ({ g, v: E.unity[g][0] })).sort((a, b) => (a.g === "NI") - (b.g === "NI") || b.v - a.v);
   $("#unity").innerHTML = `<div class="hbars" style="--lw:${narrow() ? 96 : 150}px">` + rows.map(({ g, v }) => {
     let worst = null;
     E.votes.forEach((x) => { if (x.u[g] != null && (!worst || x.u[g] < worst.u[g])) worst = x; });
-    const t = `<b>${esc(G[g].n)}</b><br>Unity ${pct(v, 1)}` + (worst && g !== "NI" ? `<br><span class='m'>Most divided vote: ${esc(worst.t.slice(0, 70))} (${worst.d}) — ${pct(worst.u[g])}</span>` : "");
+    const t = `<b>${esc(G[g].n)}</b><br>Unity ${pct(v, 1)}` + (worst && g !== "NI" ? `<br><span class='m'>Most divided vote: ${esc(worst.t.slice(0, 70))} (${worst.d}): ${pct(worst.u[g])}</span>` : "");
     return hbar({ label: esc(G[g].s), value: v, color: g === "NI" ? "#c8ccd6" : "#0b2e8a", text: pct(v), tipHtml: t, muted: g === "NI" });
   }).join("") + "</div>";
 }
-/* ================================================================ Q3 */
+// Q3: who votes with whom
 let heatMode = "climate", pair = [4, 7];
 function drawHeat() {
   const el = $("#heat"), n = ORDER.length, lw = narrow() ? 64 : 84, top = narrow() ? 60 : 74;
@@ -179,13 +172,10 @@ function drawHeat() {
     ORDER.forEach((b, j) => {
       const x = lw + cell * j, y = top + cell * i;
       if (i === j) { s.push(`<rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="2" fill="#f4f5f7"/>`); return; }
-      let v, fill;
-      if (heatMode === "diff") {
-        v = M[i][j] - O[i][j]; const t = Math.min(1, Math.abs(v) / 40);
-        fill = v >= 0 ? mix("#f1f2f5", "#1d4fb8", t) : mix("#f1f2f5", "#d4511f", t);
-      } else { v = (heatMode === "climate" ? M : O)[i][j]; fill = mix("#eef1f7", "#0b2e8a", Math.max(0, (v - 15) / 85)); }
+      const v = (heatMode === "climate" ? M : O)[i][j];
+      const fill = mix("#eef1f7", "#0b2e8a", Math.max(0, (v - 15) / 85));
       const sel = (pair[0] === i && pair[1] === j) || (pair[0] === j && pair[1] === i);
-      const txt = heatMode === "diff" ? (v > 0 ? "+" : "") + Math.round(v) : Math.round(v);
+      const txt = Math.round(v);
       const tt = `<b>${esc(G[a].s)} &amp; ${esc(G[b].s)}</b><br>Climate: ${pct(M[i][j])} · Other topics: ${pct(O[i][j])}<br><span class='m'>difference ${(M[i][j] - O[i][j] > 0 ? "+" : "") + Math.round(M[i][j] - O[i][j])} points</span>`;
       s.push(`<g class="hc" data-i="${i}" data-j="${j}" data-tip="${esc(tt)}" style="cursor:pointer"><rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" rx="2" fill="${fill}" ${sel ? 'stroke="#1a1a1a" stroke-width="2.5"' : ""}/>` +
         `<text x="${x + cell / 2}" y="${y + cell / 2 + 4.5}" text-anchor="middle" font-size="${cell < 40 ? 11 : 13.5}" font-weight="${sel ? 800 : 600}" fill="${lum(fill) < 0.5 ? "#fff" : "#1a1a1a"}" pointer-events="none">${txt}</text></g>`);
@@ -195,11 +185,10 @@ function drawHeat() {
   const notes = {
     climate: "Darker = more often together. Left &amp; centre (The Left → Renew) vs right (ECR, PfE, ESN), with the EPP in between. Switch to <b>Other topics</b>: the EPP moves away from ESN.",
     other: "On the 652 other final votes, the EPP is closer to the centre-left and far from ESN (22% instead of 51%).",
-    diff: "Blue = together <b>more</b> often on climate than on other topics; orange = <b>less</b>. The EPP moves right: +29 points with ESN, −17 with the Greens.",
   };
   $("#heat-note").innerHTML = notes[heatMode];
 }
-/* ================================================================ Q4 */
+// Q4: division by domain
 function drawDivision() {
   const short = { "Environment and energy": "Climate & energy", "Foreign and security policy": "Foreign & security", "Relations with other countries": "External relations", "Information and communication": "Info. & communication" };
   $("#division").innerHTML = `<div class="hbars" style="--lw:${narrow() ? 118 : 150}px">` + E.division.map((d) => {
@@ -207,7 +196,7 @@ function drawDivision() {
     return hbar({ label: esc(short[d.name] || d.name), value: d.won, color: cl ? "#0b2e8a" : ot ? "#5c6170" : "#c8ccd6", text: pct(d.won), bold: cl || ot, tipHtml: `<b>${esc(d.name)}</b><br>${d.votes} final votes · ${pct(d.won, 1)} on the winning side` });
   }).join("") + `</div><div class="note">Bars start at 0. The differences are small: 77% to 88%.</div>`;
 }
-/* ================================================================ wiring */
+// Tabs, events, resizing
 function drawResponsive() { drawPCA(); drawActive(); }
 let activeQ = 0;
 function drawActive() { [drawAgree, drawUnity, drawHeat, drawDivision][activeQ](); }
@@ -231,7 +220,7 @@ function init() {
 
   let lastW = window.innerWidth, lastH = window.innerHeight, timer;
   window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => {
-    const big = window.innerWidth >= 1100;   // on desktop the tiles follow the window height too
+    const big = window.innerWidth >= 1100;   // desktop: tiles also follow the window height
     if (window.innerWidth !== lastW || (big && window.innerHeight !== lastH)) { lastW = window.innerWidth; lastH = window.innerHeight; drawResponsive(); }
   }, 150); });
 
@@ -247,7 +236,7 @@ function init() {
   showView(location.hash.slice(1));
   window.addEventListener("load", () => { drawResponsive(); setTimeout(drawResponsive, 300); });
   requestAnimationFrame(() => requestAnimationFrame(drawResponsive));
-  if (window.ResizeObserver) {            // redraw the map and the active chart when their tile changes size
+  if (window.ResizeObserver) {            // redraw when a tile changes size
     let rT; const ro = new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { drawPCA(); drawActive(); }, 80); });
     ro.observe($("#pca")); ro.observe($(".tile-find"));
   }
