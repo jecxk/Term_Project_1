@@ -286,3 +286,57 @@ footer a{color:#cfd8f5}
 .hero::before,.hero::after{overflow:hidden}
 .mj-t em{position:absolute;top:-17px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:700;color:var(--navy);white-space:nowrap}
 #majority{padding-top:12px}
+
+/* ---------- EU decoration ---------- */
+.hero{border-bottom:6px solid var(--gold)}
+.hero-ring{position:absolute;z-index:1;width:min(560px,90vw);aspect-ratio:1;left:-150px;top:-60px;background:url(assets/eu_ring_gold.svg) center/contain no-repeat;opacity:.13;pointer-events:none;animation:spin 140s linear infinite}
+.hero .wrap{z-index:2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hemi-box{position:relative}
+.hemi-box::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;background:url(assets/eu_ring_gold.svg) center/contain no-repeat;opacity:.9}
+.num{width:58px;height:58px;border-radius:50%;background:var(--navy) url(assets/eu_ring_gold.svg) center/108% no-repeat;color:var(--gold);box-shadow:0 8px 20px rgba(10,26,67,.28);font-size:21px}
+.num.star{background:url(assets/star_gold.svg) center/22px no-repeat,var(--navy) url(assets/eu_ring_gold.svg) center/108% no-repeat}
+.sec-head{align-items:center}
+.divider{display:flex;align-items:center;gap:16px;margin-top:46px}
+.divider::before,.divider::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(31,79,191,.35))}
+.divider::after{background:linear-gradient(90deg,rgba(31,79,191,.35),transparent)}
+.divider span{width:42px;height:42px;border-radius:50%;background:#003399 url(assets/eu_ring_gold.svg) center/112% no-repeat;box-shadow:0 4px 12px rgba(0,51,153,.25)}
+section.sec{padding-top:40px}
+#data{padding-top:58px}
+.answer .ic{flex:none;width:26px;height:26px;border-radius:50%;background:url(assets/star_gold.svg) center/15px no-repeat,var(--navy)}
+.concl{background:linear-gradient(120deg,#003399 0%,var(--navy) 70%)}
+.concl-ring{position:absolute!important;right:-70px;top:50%;width:380px;aspect-ratio:1;transform:translateY(-50%);background:url(assets/eu_ring_gold.svg) center/contain no-repeat;opacity:.35;pointer-events:none}
+.concl h2::before{content:"";display:inline-block;width:30px;height:30px;vertical-align:-5px;margin-right:10px;background:url(assets/eu_ring_gold.svg) center/120% no-repeat}
+footer{padding-top:0;margin-top:56px}
+.footer-flag{height:110px;background:#003399 url(assets/eu_ring_gold.svg) center/96px no-repeat;border-top:6px solid var(--gold);margin-bottom:22px}
+nav.toc a .n{background:url(assets/star_gold.svg) center/100% no-repeat;width:22px;height:22px;border-radius:0;font-size:10px;padding-top:2px;color:var(--navy)}
+#unity .hbars{max-width:760px}
+#division .hbars{max-width:760px}
+.kpis{grid-template-columns:repeat(3,1fr)}
+@media (max-width:640px){
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .kpis .kpi{display:flex;align-items:center;gap:14px}
+  .kpis .kpi .l{margin-top:0}
+  .num{width:48px;height:48px;font-size:18px}
+  .hemi-box::after{width:46px;height:46px;right:-8px;top:-14px}
+  .concl-ring{width:240px;right:-90px;opacity:.22}
+}
+@media (prefers-reduced-motion:reduce){.hero-ring{animation:none}}
+/* tweaks */
+.hemi-box::after{display:none}
+.hero-ring{opacity:.2;left:-120px;top:10px}
+#unity .hbars,#division .hbars{max-width:none}
+.concl-ring{right:-160px;opacity:.28}
+.qa{position:relative;z-index:1}
+.poster-card{grid-template-columns:150px 1fr}
+.stat674{display:flex;align-items:center;gap:16px;margin-top:18px;padding:16px;border-radius:14px;background:linear-gradient(90deg,#eef3fd,#f8faff)}
+.stat674 .ring{flex:none;width:74px;height:74px;border-radius:50%;background:#003399 url(assets/eu_ring_gold.svg) center/108% no-repeat;display:grid;place-items:center;color:#fff;font:800 14px var(--head)}
+.hero-ring{opacity:.32}
+.concl-ring{opacity:.5}
+@media (max-width:640px){
+  .sec-head{align-items:flex-start}
+  .divider{margin-top:34px}
+  section.sec{padding-top:26px}
+  .kpis .kpi .v{white-space:nowrap;min-width:118px}
+  .hero-ring{width:300px;left:auto;right:-110px;top:120px;opacity:.18}
+}
